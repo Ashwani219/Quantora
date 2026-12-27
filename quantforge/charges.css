@@ -1,0 +1,22 @@
+main { max-width: 1160px; }
+header nav { text-align: right; }
+header a { color: var(--text); }
+.charge-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 14rem),1fr)); gap: .8rem; }
+.charge-grid > * { min-width: 0; }
+.charge-grid label { overflow-wrap: anywhere; }
+.charge-grid :is(select,input), #charge-plan { width: 100%; }
+.charge-scroll { overflow-x: auto; }
+#charge-brokers { display: flex; flex-wrap: wrap; gap: .55rem 1rem; border: 1px solid var(--border); margin-bottom: .7rem; }
+.check input { width: auto; margin: 0 .35rem; vertical-align: middle; }
+textarea { width: 100%; background: var(--bg); color: var(--text); font: inherit; border: 1px solid var(--border); }
+#charge-custom-segments details { margin: .45rem 0; }
+#charge-results { margin-top: 1rem; }
+#charge-results :is(dd,dt) { margin: 0; }
+#charge-results dd { font-size: 1.2rem; }
+.charge-chart { border: 1px solid var(--border); margin: .5rem 0; border-radius: 10px; padding: .6rem; }
+.charge-chart h3 { margin: 0; }
+.charge-chart svg { width: 100%; height: auto; }
+.charge-chart :is(circle,rect):focus { outline: none; stroke: var(--text); }
+#charge-comparison-chart { margin-bottom: 1rem; }
+#charge-warnings, #charge-plan-warnings { white-space: pre-line; }
+#charge-import-spec[hidden] { display: none; }

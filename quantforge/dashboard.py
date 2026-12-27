@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import io
 import math
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,6 +33,13 @@ FILES = {
     "/indian-options.css": (ROOT / "indian_options.css", "text/css; charset=utf-8"),
     "/api/options/sample/underlying": (ROOT.parent / "examples" / "nifty_options_underlying.csv", "text/csv; charset=utf-8"),
     "/api/options/sample/premiums": (ROOT.parent / "examples" / "nifty_option_premiums.csv", "text/csv; charset=utf-8"),
+    "/charges": (ROOT / "charges.html", "text/html; charset=utf-8"),
+    "/charges.js": (ROOT / "charges.js", "text/javascript; charset=utf-8"),
+    "/charges.css": (ROOT / "charges.css", "text/css; charset=utf-8"),
+    "/api/charges/sample/fills": (
+        ROOT.parent / "examples" / "nifty_option_charges_executions.csv", "text/csv; charset=utf-8"),
+    "/api/charges/sample/settings": (
+        ROOT.parent / "examples" / "nifty_option_charges_config.json", "application/json; charset=utf-8"),
     "/dashboard.js": (ROOT / "dashboard.js", "text/javascript; charset=utf-8"),
     "/dashboard.css": (ROOT / "dashboard.css", "text/css; charset=utf-8"),
     "/api/sample": (ROOT.parent / "examples" / "synthetic.csv", "text/csv; charset=utf-8"),
@@ -142,13 +150,16 @@ def run_backtest(payload):
             previous = desired
             right = indices[i+1] if i+1 < len(indices) else len(bars)
             signals[left:right] = [active] * (right - left)
-    run = backtest(bars, signals, reenter=not crossover, **execution, **settings)
+    run = backtest(bars, signals, reenter=not crossover, **execution, **settings,
+                   include_executions=bool(preview) and not settings["fee"] and not settings["slip"])
     return {
         **run, **performance(run, bars, settings["capital"]), "overlays": overlays,
         "strategy": strategy,
         "capital": settings["capital"],
         "warnings": warnings + (preview["warnings"] if preview else []),
         "currency": "INR" if preview else None,
+        "charge_exchange": preview["exchange"] if preview else None,
+        "charge_symbol": preview["instrument"] if preview else None,
         "bars": [
             {"time": b.time.isoformat(), "open": b.open, "high": b.high,
              "low": b.low, "close": b.close}
@@ -174,6 +185,73 @@ def options_backtest(payload):
         return run_options(payload["underlying_csv"], payload["options_csv"], payload["config"])
     except csv.Error as error:
         raise ValueError(f"Invalid CSV: {error}") from None
+
+
+def _read_execution_csv(raw):
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("Provide a nonempty executions CSV")
+    reader = csv.DictReader(io.StringIO(raw.lstrip("\ufeff"), newline=""), strict=True)
+    headers = reader.fieldnames or []
+    required = {"id", "order_id", "timestamp", "segment", "symbol", "side", "quantity", "price"}
+    if not required.issubset(headers) or len(headers) != len(set(headers)):
+        raise ValueError("CSV header needs id, order_id, timestamp, segment, symbol, side, quantity and price")
+    executions = []
+    for i, row in enumerate(reader, 2):
+        if i > 50001:
+            raise ValueError("Execution CSV cannot exceed 50,000 rows")
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"Execution CSV row {i} has the wrong number of columns")
+        if any(value.strip() for value in row.values()):
+            record = {key: value.strip() for key, value in row.items() if value.strip()}
+            for key in ("slippage_applied", "dp_eligible"):
+                if key not in record:
+                    continue
+                flag = record[key].lower()
+                if flag not in ("true", "false", "1", "0"):
+                    raise ValueError(f"Execution CSV row {i}: {key} must be true or false")
+                record[key] = flag in ("true", "1")
+            executions.append(record)
+    return executions
+
+
+def charges_backtest(payload, source=None):
+    if not isinstance(payload, dict):
+        raise ValueError("Charges settings must be an object")
+    payload = dict(payload)
+    if source in ("options", "backtest"):
+        if source == "options":
+            from .charges_integration import options_executions
+
+            result = payload.pop("options_result", None)
+            if not isinstance(result, dict):
+                raise ValueError("Provide the Options Lab result")
+            executions = options_executions(result)
+        else:
+            from .charges_integration import backtest_executions
+
+            result = payload.pop("backtest_result", None)
+            segment, symbol = payload.pop("segment", None), payload.pop("symbol", None)
+            if not isinstance(result, dict) or not isinstance(segment, str) or not isinstance(symbol, str):
+                raise ValueError("Provide the Backtest Lab result, segment and symbol")
+            executions = backtest_executions(result, segment, symbol)
+        if "executions" in payload or "execution_csv" in payload:
+            raise ValueError("Use either strategy fills or an execution upload")
+        payload["executions"] = executions
+    elif "execution_csv" in payload:
+        if "executions" in payload:
+            raise ValueError("Provide exactly one execution source")
+        payload["executions"] = _read_execution_csv(payload.pop("execution_csv"))
+    from .indian_charges import calculate_charges
+
+    response = calculate_charges(payload)
+    return response
+
+
+def charges_request(payload, source=None):
+    try:
+        return charges_backtest(payload, source)
+    except (csv.Error, TypeError, KeyError) as error:
+        raise ValueError(f"Invalid charges input: {error}") from None
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -234,7 +312,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._local_request():
             return
-        if self.path not in ("/api/backtest", "/api/india/preview", "/api/options/backtest"):
+        if self.path not in ("/api/backtest", "/api/india/preview", "/api/options/backtest",
+                             "/api/charges", "/api/options/charges", "/api/backtest/charges"):
             self._json(404, {"error": "Not found"})
             return
         try:
@@ -246,7 +325,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not lengths[0].isascii() or not lengths[0].isdigit():
                 raise ValueError("Invalid Content-Length")
             length = int(lengths[0])
-            limit = MAX_OPTIONS_BODY if self.path == "/api/options/backtest" else MAX_BODY
+            limit = MAX_OPTIONS_BODY if (self.path == "/api/options/backtest" or "charges" in self.path) else MAX_BODY
             if not 0 < length <= limit:
                 raise ValueError(f"Request must be at most {limit // (1024 * 1024)} MiB")
             raw = self.rfile.read(length)
@@ -260,6 +339,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "/api/backtest": run_backtest,
                 "/api/india/preview": india_preview,
                 "/api/options/backtest": options_backtest,
+                "/api/charges": charges_request,
+                "/api/options/charges": lambda data: charges_request(data, "options"),
+                "/api/backtest/charges": lambda data: charges_request(data, "backtest"),
             }
             result = dispatch[self.path](payload)
             self._json(200, result)

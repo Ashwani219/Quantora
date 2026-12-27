@@ -295,6 +295,9 @@ function render() {
   rows.append(fragment);
   byId('detail').textContent='Select a trade to inspect its candles.';
   byId('download').disabled=!result?.trades.length;
+  const charges = byId('charge-trades');
+  charges.disabled = !result?.charge_executions?.length;
+  charges.title = charges.disabled ? 'Run an Indian market backtest with fees and slippage set to zero.' : '';
   byId('analysis').hidden=!result;
   if(result) analytics();
   renderChart();
@@ -405,6 +408,18 @@ function csvField(value){
 byId('download').onclick=()=>{
   if(result?.trades.length)download('quantora-trades.csv','text/csv;charset=utf-8',
     tradeRows().map(row=>row.map(csvField).join(',')).join('\r\n')+'\r\n');
+};
+byId('charge-trades').onclick=()=>{
+  if (!result?.charge_executions?.length) return;
+  const {charge_executions, charge_symbol, charge_exchange, trades} = result;
+  try {
+    sessionStorage.setItem('quantora-charges-transfer', JSON.stringify({backtest_result:{
+      charge_executions, charge_symbol, charge_exchange, trades:trades.map(({side})=>({side})),
+    }}));
+    location.assign('/charges');
+  } catch {
+    msg('This result is too large to transfer in the browser. Use a smaller date range.', true);
+  }
 };
 byId('excel').onclick=()=>{
   const sheets={Summary:[['Metric','Value'],['Net P&L',result.net],['Max drawdown (%)',result.drawdown],

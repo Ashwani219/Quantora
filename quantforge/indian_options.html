@@ -4,7 +4,7 @@
 <title>Quantora · Indian Options Lab</title>
 <link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/indian-options.css">
 <script defer src="/indian-options.js"></script></head>
-<body><header><div class="brand"><span>Q</span> Quantora</div><a href="/">Backtest Lab</a></header>
+<body><header><div class="brand"><span>Q</span> Quantora</div><nav aria-label="Labs"><a href="/">Backtest Lab</a> · <a href="/charges">Charges &amp; Brokerage</a></nav></header>
 <main><h1>Indian Options Lab</h1><p class="lead">Backtest multi-leg strategies using historical underlying prices and CE/PE premiums. Files stay on this computer.</p>
 <form id="options-form">
 <section><h2>1. Historical data</h2><div class="option-grid"><label>Underlying CSV <input id="opt-underlying" type="file" accept=".csv,text/csv"></label>
@@ -20,5 +20,6 @@
 <section id="opt-results" hidden><h2>Results</h2><p id="opt-warnings"></p><dl id="opt-metrics" class="option-grid"></dl>
 <h3>Equity curve</h3><svg id="opt-equity" role="img" aria-label="Marked options equity in INR" viewBox="0 0 640 160"></svg>
 <button id="opt-download" type="button">Download leg trade log (CSV)</button>
+<button id="opt-charges" type="button" class="secondary">Estimate historical charges for these fills</button>
 <div id="opt-tables"></div></section>
 </main></body></html>

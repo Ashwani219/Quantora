@@ -16,6 +16,7 @@ Quantora uses only the Python standard library. The package name remains `quantf
 
 For Indian market CSVs, see the [NSE/MCX dashboard quickstart](docs/indian-market-data.md) and its reproducible synthetic example.
 For historical options premiums and the 75-point NIFTY straddle example, see the [Indian options backtesting quickstart](docs/indian-options-backtesting.md).
+For execution-level costs, historical rate coverage, and a worked options example, see the [Indian brokerage and tax quickstart](docs/indian-brokerage-tax.md).
 
 ## Quick demo: Bull call spread
 

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantora · Charges &amp; Brokerage</title>
+<link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/charges.css">
+<script defer src="/charges.js"></script></head>
+<body><header><div class="brand"><span>Q</span> Quantora</div><nav aria-label="Labs"><a href="/">Backtest Lab</a> · <a href="/indian-options">Indian Options Lab</a></nav></header>
+<main><h1>Charges &amp; Brokerage</h1><p class="lead">Compare estimated charges on the same historical fills without rerunning the strategy. Simulated costs are not an official contract note and do not change entry, exit or adjustment decisions.</p>
+<form id="charge-form">
+<section><h2>1. Executions</h2>
+<label>Executions CSV <input type="file" id="charge-file" accept=".csv,text/csv"></label>
+<p id="charge-source">Upload a CSV, import a Lab result, or load the synthetic example.</p>
+<div id="charge-import-spec" class="charge-grid" hidden>
+<label>Segment of imported fills <select id="charge-segment"></select></label>
+<label>Instrument symbol <input id="charge-symbol" maxlength="80"></label>
+</div>
+<button type="button" id="charge-sample" class="secondary">Load illustrative straddle costs</button>
+<p>CSV needs id, order_id, timestamp, segment, symbol, side, quantity and price. Optional columns include gross_pnl, event, exercise_value, settlement_value, notional_value, commodity, tick_size, spread, slippage_applied and dp_eligible. For exercise or assignment, supply settlement_type (cash for NSE or futures for MCX) and use side buy for the option holder or sell for the writer.</p>
+</section>
+<section><h2>2. Broker plans</h2>
+<fieldset id="charge-brokers"><legend>Compare one or more plans</legend></fieldset>
+<label class="check"><input id="charge-what-if" type="checkbox"> What-if: use 27 Dec 2026 broker tariffs for historical trades</label>
+<p>Only named presets use this snapshot. Statutory rates still follow each execution date.</p>
+<label class="check"><input id="charge-custom" type="checkbox"> Add a custom plan</label>
+<div id="charge-custom-fields" hidden>
+<div class="charge-grid"><label>Plan name <input id="charge-custom-name" value="Custom" maxlength="80"></label>
+<label>Delivery DP charge per symbol/day (₹, optional) <input id="charge-custom-dp" type="number" min="0" step="any"></label></div>
+<p>Per order: fixed amount plus percentage of turnover, then minimum and cap. A zero-rate plan still incurs statutory charges. Rates marked unavailable are not assumed to be zero.</p>
+<div id="charge-custom-segments"></div></div>
+</section>
+<section><h2>3. Slippage and historical rate overrides</h2>
+<div class="charge-grid"><label>Slippage model <select id="charge-slip-model">
+<option value="zero">Zero</option><option value="fixed">Fixed points</option><option value="percentage">Percentage</option><option value="ticks">Ticks</option><option value="spread">Half bid/ask spread</option></select></label>
+<label id="charge-slip-label" hidden><span>Slippage amount</span><input id="charge-slip-value" type="number" min="0" step="any" disabled></label></div>
+<details><summary>Advanced: custom historical rates</summary><label>Rate overrides (JSON array)
+<textarea id="charge-overrides" rows="5" placeholder="[]" spellcheck="false"></textarea></label>
+<p>Enter rates as decimal fractions, with effective dates and sources as specified in the charges guide. Overrides are estimates and appear in the result’s rate provenance.</p></details></section>
+<button id="charge-run" type="submit">Calculate and compare</button><p id="charge-status" role="status">Ready.</p>
+</form>
+<section id="charge-results" hidden>
+<h2>Charges and net P&amp;L estimates</h2><p id="charge-warnings"></p>
+<div id="charge-comparison"></div><div id="charge-comparison-chart"></div>
+<label>Inspect a plan <select id="charge-plan"></select></label><p id="charge-plan-warnings"></p>
+<dl id="charge-metrics" class="charge-grid"></dl>
+<div id="charge-downloads" class="actions"></div>
+<div id="charge-charts" class="charge-grid"></div>
+<div id="charge-tables"></div></section>
+</main></body></html>

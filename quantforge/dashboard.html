@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantora · Backtest Lab</title><link rel="stylesheet" href="/dashboard.css"><script defer src="/dashboard.js"></script>
-<body><header><div class="brand"><span>Q</span> Quantora</div><a href="/indian-options">Indian Options Lab</a><button id="theme" class="secondary">Light mode</button></header>
+<body><header><div class="brand"><span>Q</span> Quantora</div><nav aria-label="Labs"><a href="/indian-options">Indian Options Lab</a> · <a href="/charges">Charges &amp; Brokerage</a></nav><button id="theme" class="secondary">Light mode</button></header>
 <main><h1>Backtest Lab</h1><p class="lead">Upload historical prices, set your rules, and see how they would have traded.</p>
 <div class="layout"><aside><form id="settings"><section><h2>1. Price data</h2>
 <label for="csv">Upload an OHLC CSV file</label><input id="csv" type="file" accept=".csv,text/csv">
@@ -75,7 +75,7 @@
 <canvas id="curve" aria-label="Performance history"></canvas><p id="reading"></p>
 <h2>Monthly return</h2><div id="heat"></div>
 <div class="actions"><button id="excel">Excel workbook</button><button id="pdf" class="secondary">Print / Save PDF</button></div></section>
-<section><div class="chart-top"><h2>Trade log</h2><button id="download" disabled>Download trades CSV</button></div>
+<section><div class="chart-top"><h2>Trade log</h2><button id="download" disabled>Download trades CSV</button></div><button id="charge-trades" type="button" class="secondary" disabled>Estimate historical charges for these fills</button>
 <p id="detail">Select a trade to inspect its candles.</p><div class="table-scroll"><table><thead><tr><th>Side</th><th>Entry time</th><th>Exit time</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th>Reason</th></tr></thead><tbody id="trades"><tr><td colspan="7">Run a backtest to see closed trades.</td></tr></tbody></table></div></section>
 <p class="note">Signals use completed signal candles. Signal orders fill at the next available execution-bar open. Simulated historical results are not live performance or an investment recommendation. The local dashboard does not store your upload.</p>
 </div></div></main></body></html>

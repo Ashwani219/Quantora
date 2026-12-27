@@ -114,12 +114,15 @@ def audit(bars, strategy):
 
 def backtest(bars, signals, capital=100000, lots=1, multiplier=1, fee=0,
              slip=0, stop=None, target=None, *, reenter=True, trail=None, breakeven=None,
-             entry_allowed=None, forced_exits=None, contract_terms=None):
+             entry_allowed=None, forced_exits=None, contract_terms=None,
+             include_executions=False):
     """Signals are desired states -1, 0, 1. Fee per contract per side.
 
     With reenter=False, a protective exit blocks that desired state until
     the signal goes flat or changes direction.
     """
+    if include_executions and (fee or slip):
+        raise ValueError("Set legacy fees and slippage to zero before exporting fills for charges")
     if not bars or len(signals) != len(bars) or any(s not in (-1, 0, 1) for s in signals):
         raise ValueError("Provide one -1/0/1 signal per bar")
     if any(a.time >= b.time for a, b in zip(bars, bars[1:])):
@@ -131,7 +134,7 @@ def backtest(bars, signals, capital=100000, lots=1, multiplier=1, fee=0,
         raise ValueError("Invalid execution parameters")
     cash = peak = capital
     drawdown = side = entry = 0
-    trades, curve = [], []
+    trades, curve, executions = [], [], []
     blocked = 0
     units = lots * multiplier
     tick = None
@@ -144,10 +147,21 @@ def backtest(bars, signals, capital=100000, lots=1, multiplier=1, fee=0,
         quotient = round(fill / tick, 10)
         return (ceil(quotient) if direction > 0 else floor(quotient)) * tick
 
+    def note_execution(bar_index, direction, fill, gross):
+        seq = f"backtest-{len(executions) + 1}"
+        row = dict(id=seq, order_id=seq, timestamp=bars[bar_index].time.isoformat(),
+                   side="buy" if direction > 0 else "sell", price=str(round(fill, 10)),
+                   quantity=str(units), gross_pnl=f"{gross:.2f}")
+        if tick is not None:
+            row["tick_size"] = str(tick)
+        executions.append(row)
+
     def close(price, reason):
         nonlocal cash, side, blocked
         fill = execute(price, -side)
         pnl = (fill - entry) * side * units - 2 * fee * lots
+        if include_executions:
+            note_execution(i, -side, fill, pnl)
         cash += pnl + fee * lots
         trades.append(dict(start=start, end=i, side=side, entry=entry,
                            exit=fill, pnl=pnl, reason=reason))
@@ -168,6 +182,8 @@ def backtest(bars, signals, capital=100000, lots=1, multiplier=1, fee=0,
                 multiplier, tick = contract_terms[i]
                 units = lots * multiplier
             entry = execute(bar.open, side)
+            if include_executions:
+                note_execution(i, side, entry, 0)
             cash -= fee * lots
             protective = -stop if stop else float("-inf")
             if trail:
@@ -196,4 +212,7 @@ def backtest(bars, signals, capital=100000, lots=1, multiplier=1, fee=0,
         peak = max(peak, equity)
         drawdown = max(drawdown, 100 * (peak - equity) / peak)
         curve.append(equity)
-    return dict(equity=curve, trades=trades, net=cash-capital, drawdown=drawdown)
+    result = dict(equity=curve, trades=trades, net=cash-capital, drawdown=drawdown)
+    if include_executions:
+        result["charge_executions"] = executions
+    return result
