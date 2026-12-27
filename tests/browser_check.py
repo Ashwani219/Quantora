@@ -1,6 +1,7 @@
 """Optional release checks. Run from project root with Chrome and Playwright."""
 import csv
 import json
+import os
 import sys
 import threading
 import xml.etree.ElementTree as ET
@@ -16,7 +17,8 @@ Path("screens").mkdir(exist_ok=True)
 server = ThreadingHTTPServer(("127.0.0.1", 0), DashboardHandler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel="chrome")
+    browser = pw.chromium.launch(executable_path=os.environ.get("QUANTORA_BROWSER_EXECUTABLE"),
+        channel=None if os.environ.get("QUANTORA_BROWSER_EXECUTABLE") else "chrome",)
     page = browser.new_page(viewport={"width": 1440, "height": 1050})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -89,9 +91,44 @@ with sync_playwright() as pw:
         page.click("#preview")
         expect(page.locator("#status")).to_contain_text("outside the configured trading session")
         assert page.is_disabled("#run")
+        page.get_by_role("link", name="Indian Options Lab").click()
+        expect(page.get_by_role("heading", name="Indian Options Lab")).to_be_visible()
+        page.click("#opt-run")
+        expect(page.locator("#opt-status")).to_have_text("Select both CSV files.")
+        page.click("#opt-demo")
+        expect(page.locator('[name="lot_size"]')).to_have_value("25")
+        expect(page.locator('[name="offset_points"]')).to_have_value("75")
+        page.click("#opt-run")
+        expect(page.locator("#opt-status")).to_have_text("Backtest complete.")
+        expect(page.locator("#opt-metrics").get_by_text("750", exact=True).first).to_be_visible()
+        expect(page.locator("#opt-equity polyline")).to_have_count(2)
+        expect(page.locator("#opt-tables section").filter(has_text="Adjustment history")).to_contain_text("09:3")
+        option_rows = list(csv.DictReader(download("#opt-download").read_text().splitlines()))
+        assert len(option_rows) == 4
+        assert sum(float(row["pnl"]) for row in option_rows) == 750
+        assert {float(row["strike"]) for row in option_rows} == {25400, 25500}
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.set_input_files("#opt-underlying", "examples/nifty_options_underlying.csv")
+        page.set_input_files("#opt-premiums", "examples/nifty_option_premiums.csv")
+        page.click("#opt-run")
+        expect(page.locator("#opt-status")).to_have_text("Backtest complete.")
+        page.screenshot(path="screens/options-mobile.png", full_page=True)
+        quotes = Path("examples/nifty_option_premiums.csv").read_text(encoding="utf-8")
+        missing_exit = "\n".join(
+            row for row in quotes.splitlines()
+            if not row.startswith("2025-01-06 15:20:00,NIFTY,2025-01-09,weekly,25500,PE,")
+        )
+        page.set_input_files("#opt-premiums", {
+            "name": "missing-exit.csv", "mimeType": "text/csv", "buffer": missing_exit.encode(),
+        })
+        page.click("#opt-run")
+        expect(page.locator("#opt-warnings")).to_contain_text("Partial results")
+        expect(page.locator("#opt-tables section").filter(has_text="Unresolved open legs")).to_contain_text("25,500")
+        page.select_option("#opt-template", "iron_condor")
+        expect(page.locator("#opt-legs fieldset")).to_have_count(4)
         assert not errors, errors
     finally:
-        print(page.inner_text("#status"), errors)
+        print(page.locator("#opt-status, #status").first.inner_text(), errors)
         page.screenshot(path="screens/last.png")
         browser.close()
 server.shutdown()

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantora · Indian Options Lab</title>
+<link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/indian-options.css">
+<script defer src="/indian-options.js"></script></head>
+<body><header><div class="brand"><span>Q</span> Quantora</div><a href="/">Backtest Lab</a></header>
+<main><h1>Indian Options Lab</h1><p class="lead">Backtest multi-leg strategies using historical underlying prices and CE/PE premiums. Files stay on this computer.</p>
+<form id="options-form">
+<section><h2>1. Historical data</h2><div class="option-grid"><label>Underlying CSV <input id="opt-underlying" type="file" accept=".csv,text/csv"></label>
+<label>Options premium CSV <input id="opt-premiums" type="file" accept=".csv,text/csv"></label></div>
+<button type="button" id="opt-demo" class="secondary">Load synthetic 75-point straddle</button></section>
+<section><h2>2. Contracts and timing</h2><div id="opt-contracts" class="option-grid"></div></section>
+<section><h2>3. Strategy legs</h2><label>Template <select name="template" id="opt-template"></select></label>
+<p>Override the preset by editing any leg. Stops and targets are premium points per unit.</p>
+<div id="opt-legs"></div><button type="button" class="secondary" id="opt-add">Add leg</button></section>
+<section><h2>4. Risk and re-entry</h2><div id="opt-risk" class="option-grid"></div></section>
+<button id="opt-run" type="submit">Run options backtest</button><p id="opt-status" role="status">Choose two CSVs or load the sample.</p>
+</form>
+<section id="opt-results" hidden><h2>Results</h2><p id="opt-warnings"></p><dl id="opt-metrics" class="option-grid"></dl>
+<h3>Equity curve</h3><svg id="opt-equity" role="img" aria-label="Marked options equity in INR" viewBox="0 0 640 160"></svg>
+<button id="opt-download" type="button">Download leg trade log (CSV)</button>
+<div id="opt-tables"></div></section>
+</main></body></html>

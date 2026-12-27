@@ -1,0 +1,12 @@
+main { max-width: 1120px; margin: auto; }
+header a { color: inherit; }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .7rem 1rem; }
+.option-grid input, .option-grid select, #opt-template { display: block; width: 100%; }
+#opt-legs fieldset { margin: .85rem 0; padding: .75rem; min-width: 0; }
+#opt-legs button { margin-top: .75rem; }
+#opt-results { margin-top: 1.25rem; }
+#opt-results dt { opacity: .85; }
+#opt-results dd { font-size: 1.35rem; margin: .2rem 0; }
+#opt-equity { display: block; width: min(100%, 640px); color: #46b8ac; margin-bottom: 1rem; }
+.opt-scroll { overflow-x: auto; }
+.opt-scroll table { white-space: nowrap; }
