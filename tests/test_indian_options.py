@@ -4,6 +4,7 @@ import io
 from pathlib import Path
 import unittest
 
+from quantforge.india import IST
 from quantforge.indian_options import TEMPLATES, run_options
 
 
@@ -120,7 +121,7 @@ class IndianOptionsTests(unittest.TestCase):
     def test_offset_timestamp_normalizes_to_ist(self):
         def convert(row):
             t = datetime.fromisoformat(row["timestamp"])
-            row["timestamp"] = t.astimezone(timezone.utc).isoformat()
+            row["timestamp"] = t.replace(tzinfo=t.tzinfo or IST).astimezone(timezone.utc).isoformat()
         r = self.run_case(quotes=transform(OPTIONS, convert))
         self.assertEqual(r["metrics"]["net_pnl"], 750)
 
