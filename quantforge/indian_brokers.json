@@ -1,0 +1,193 @@
+{
+  "plans": [
+    {
+      "name": "Zerodha",
+      "source": "https://zerodha.com/charges/",
+      "from": "2026-12-27",
+      "to": "2026-12-27",
+      "brokerage": {
+        "nse_equity_intraday": {
+          "rate": "0.0003",
+          "cap": "20"
+        },
+        "nse_equity_delivery": {
+          "fixed": "0"
+        },
+        "nse_futures": {
+          "rate": "0.0003",
+          "cap": "20"
+        },
+        "nse_options": {
+          "fixed": "20"
+        },
+        "mcx_futures": {
+          "rate": "0.0003",
+          "cap": "20"
+        },
+        "mcx_options": {
+          "fixed": "20"
+        },
+        "nse_options_exercise": {
+          "fixed": "20"
+        }
+      },
+      "dp_fixed": "13",
+      "dp_grouping": "day"
+    },
+    {
+      "name": "Angel One",
+      "source": "https://www.angelone.in/exchange-transaction-charges",
+      "from": "2026-12-27",
+      "to": "2026-12-27",
+      "brokerage": {
+        "nse_equity_intraday": {
+          "rate": "0.001",
+          "cap": "20",
+          "minimum": "5"
+        },
+        "nse_equity_delivery": {
+          "rate": "0.001",
+          "cap": "20",
+          "minimum": "5"
+        },
+        "nse_futures": {
+          "fixed": "20"
+        },
+        "nse_options": {
+          "fixed": "20"
+        },
+        "mcx_futures": {
+          "fixed": "20"
+        },
+        "mcx_options": {
+          "fixed": "20"
+        },
+        "nse_options_exercise": {
+          "fixed": "20"
+        }
+      },
+      "dp_fixed": "20",
+      "dp_grouping": "order"
+    },
+    {
+      "name": "Angel One",
+      "source": "https://www.angelone.in/support/charges-and-cashbacks/brokerage-charges",
+      "from": "2024-11-01",
+      "to": "2026-12-26",
+      "brokerage": {
+        "nse_equity_delivery": {
+          "rate": "0.001",
+          "cap": "20",
+          "minimum": "5"
+        }
+      }
+    },
+    {
+      "name": "Upstox",
+      "source": "https://upstox.com/brokerage-charges/",
+      "from": "2026-12-27",
+      "to": "2026-12-27",
+      "brokerage": {
+        "nse_equity_intraday": {
+          "rate": "0.001",
+          "cap": "20"
+        },
+        "nse_equity_delivery": {
+          "rate": "0.025",
+          "cap": "20"
+        },
+        "nse_futures": {
+          "rate": "0.0005",
+          "cap": "20"
+        },
+        "nse_options": {
+          "fixed": "20"
+        }
+      },
+      "dp_fixed": "20",
+      "dp_grouping": "day"
+    },
+    {
+      "name": "Groww",
+      "source": "https://groww.in/pricing",
+      "from": "2026-12-27",
+      "to": "2026-12-27",
+      "brokerage": {
+        "nse_equity_intraday": {
+          "rate": "0.001",
+          "cap": "20",
+          "minimum": "5",
+          "minimum_rate": "0.025"
+        },
+        "nse_equity_delivery": {
+          "rate": "0.001",
+          "cap": "20",
+          "minimum": "5",
+          "minimum_rate": "0.025"
+        },
+        "nse_futures": {
+          "fixed": "20"
+        },
+        "nse_options": {
+          "fixed": "20"
+        },
+        "mcx_futures": {
+          "fixed": "20"
+        },
+        "mcx_options": {
+          "fixed": "20"
+        }
+      },
+      "dp_fixed": "16.50",
+      "dp_depository": "3.50",
+      "dp_waive_broker_below": "100",
+      "dp_grouping": "order"
+    },
+    {
+      "name": "Groww",
+      "source": "https://groww.in/updates/groww-launches-commodity-trading",
+      "from": "2025-10-16",
+      "to": "2026-12-26",
+      "brokerage": {
+        "mcx_futures": {
+          "fixed": "20"
+        },
+        "mcx_options": {
+          "fixed": "20"
+        }
+      }
+    },
+    {
+      "name": "Dhan",
+      "source": "https://dhan.co/pricing/",
+      "from": "2026-12-27",
+      "to": "2026-12-27",
+      "brokerage": {
+        "nse_equity_intraday": {
+          "rate": "0.0003",
+          "cap": "20"
+        },
+        "nse_equity_delivery": {
+          "fixed": "0"
+        },
+        "nse_futures": {
+          "fixed": "20"
+        },
+        "nse_options": {
+          "fixed": "20"
+        },
+        "mcx_futures": {
+          "fixed": "20"
+        },
+        "mcx_options": {
+          "fixed": "20"
+        },
+        "nse_options_exercise": {
+          "fixed": "20"
+        }
+      },
+      "dp_fixed": "12.50",
+      "dp_grouping": "order"
+    }
+  ]
+}

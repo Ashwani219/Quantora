@@ -6,7 +6,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from quantforge import backtest, load, trend
-from quantforge.dashboard import DashboardHandler, MAX_BODY, MAX_OPTIONS_BODY
+from quantforge.dashboard import DashboardHandler, MAX_BODY, MAX_OPTIONS_BODY, _read_execution_csv
 
 
 SAMPLE = Path(__file__).resolve().parents[1] / "examples" / "synthetic.csv"
@@ -189,6 +189,29 @@ class DashboardTests(unittest.TestCase):
         })
         self.assertEqual(status, 400)
         self.assertIn("16 MiB", json.loads(body)["error"])
+
+    def test_charges_csv_decodes_optional_flags(self):
+        fields = ("id,order_id,timestamp,segment,symbol,side,quantity,price,slippage_applied,dp_eligible")
+        base = "f1,o1,2025-02-03T12:00:00+05:30,nse_equity_delivery,TEST,sell,1,100,"
+        flags = _read_execution_csv(fields + "\n" + base + "1,0")[0]
+        self.assertIs(flags["slippage_applied"], True)
+        self.assertIs(flags["dp_eligible"], False)
+        flags = _read_execution_csv(fields + "\n" + base + "false,TRUE")[0]
+        self.assertIs(flags["slippage_applied"], False)
+        self.assertIs(flags["dp_eligible"], True)
+        with self.assertRaisesRegex(ValueError, "dp_eligible"):
+            _read_execution_csv(fields + "\n" + base + "1,unknown")
+
+    def test_charges_csv_route_prices_the_synthetic_fixture(self):
+        folder = SAMPLE.parent
+        settings = json.loads((folder / "nifty_option_charges_config.json").read_text(encoding="utf-8"))
+        settings["execution_csv"] = (folder / "nifty_option_charges_executions.csv").read_text(encoding="utf-8")
+        status, _, body = self.request("POST", "/api/charges", body=json.dumps(settings),
+                                       headers={"Content-Type": "application/json"})
+        self.assertEqual(status, 200)
+        plan = json.loads(body)["plans"][0]
+        self.assertEqual(plan["totals"]["net_pnl"], "474.00")
+        self.assertEqual(len(plan["executions"]), 8)
 
     def test_rejects_non_json_content_type(self):
         status, _, _ = self.request("POST", "/api/backtest", body="csv=bad",

@@ -1,0 +1,9 @@
+id,order_id,timestamp,segment,symbol,side,quantity,price,gross_pnl
+fill-1,order-1,2025-01-06T09:30:00+05:30,nse_options,NIFTY-2025-01-09-25400-CE,sell,25,100,0
+fill-2,order-2,2025-01-06T09:30:00+05:30,nse_options,NIFTY-2025-01-09-25400-PE,sell,25,100,0
+fill-3,order-3,2025-01-06T09:32:00+05:30,nse_options,NIFTY-2025-01-09-25400-CE,buy,25,130,-750
+fill-4,order-4,2025-01-06T09:32:00+05:30,nse_options,NIFTY-2025-01-09-25400-PE,buy,25,95,125
+fill-5,order-5,2025-01-06T09:32:00+05:30,nse_options,NIFTY-2025-01-09-25500-CE,sell,25,105,0
+fill-6,order-6,2025-01-06T09:32:00+05:30,nse_options,NIFTY-2025-01-09-25500-PE,sell,25,110,0
+fill-7,order-7,2025-01-06T15:20:00+05:30,nse_options,NIFTY-2025-01-09-25500-CE,buy,25,75,750
+fill-8,order-8,2025-01-06T15:20:00+05:30,nse_options,NIFTY-2025-01-09-25500-PE,buy,25,85,625

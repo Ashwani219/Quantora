@@ -205,6 +205,7 @@ function display(data) {
     ["Adjustment history",data.adjustments], ["Unresolved open legs",data.open_legs],
   ].map(([name,rows]) => table(name,rows)));
   $("opt-download").disabled = !data.trades.length;
+  $("opt-charges").disabled = !data.trades.length || !data.metrics.complete;
   $("opt-results").hidden = false;
 }
 async function sampleText(which) {
@@ -245,4 +246,17 @@ $("opt-download").onclick = () => {
   const link = e("a");
   link.href = url; link.download = "quantora-options-trades.csv"; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$("opt-charges").onclick = () => {
+  if (!result?.metrics.complete || !result.trades.length) return;
+  try {
+    const {trades} = result;
+    sessionStorage.setItem("quantora-charges-transfer",JSON.stringify({
+      options_result:{metrics:{complete:true}, trades},
+    }));
+    location.assign("/charges");
+  } catch {
+    $("opt-status").textContent = "This result is too large to transfer. Use a smaller date range.";
+  }
 };

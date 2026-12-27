@@ -1,0 +1,562 @@
+[
+  {
+    "segments": [
+      "nse_equity_intraday"
+    ],
+    "charge": "stt",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.00025",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_equity_delivery"
+    ],
+    "charge": "stt",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "stt",
+    "start": "2021-01-01",
+    "end": "2023-03-31",
+    "rate": "0.0001",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FATAX56235.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "stt",
+    "start": "2021-01-01",
+    "end": "2023-03-31",
+    "rate": "0.0005",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FATAX56235.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "stt",
+    "start": "2023-04-01",
+    "end": "2024-09-30",
+    "rate": "0.000125",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FATAX56235.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "stt",
+    "start": "2023-04-01",
+    "end": "2024-09-30",
+    "rate": "0.000625",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FATAX56235.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "stt",
+    "start": "2024-10-01",
+    "end": "2026-03-31",
+    "rate": "0.0002",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "stt",
+    "start": "2024-10-01",
+    "end": "2026-03-31",
+    "rate": "0.001",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "stt",
+    "start": "2026-04-01",
+    "end": "2026-12-27",
+    "rate": "0.0005",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "stt",
+    "start": "2026-04-01",
+    "end": "2026-12-27",
+    "rate": "0.0015",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "stt",
+    "start": "2021-01-01",
+    "end": "2026-03-31",
+    "rate": "0.00125",
+    "side": "exercise",
+    "base": "intrinsic",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "stt",
+    "start": "2026-04-01",
+    "end": "2026-12-27",
+    "rate": "0.0015",
+    "side": "exercise",
+    "base": "intrinsic",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday"
+    ],
+    "charge": "stamp",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.00003",
+    "side": "buy",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes"
+  },
+  {
+    "segments": [
+      "nse_equity_delivery"
+    ],
+    "charge": "stamp",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.00015",
+    "side": "buy",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "stamp",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.00002",
+    "side": "buy",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "stamp",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.00003",
+    "side": "buy",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes"
+  },
+  {
+    "segments": [
+      "mcx_futures"
+    ],
+    "charge": "stamp",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.00002",
+    "side": "buy",
+    "base": "turnover",
+    "source": "https://www.mcxccl.com/clearing-settlement/stamp-duty"
+  },
+  {
+    "segments": [
+      "mcx_options"
+    ],
+    "charge": "stamp",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.00003",
+    "side": "buy",
+    "base": "turnover",
+    "source": "https://www.mcxccl.com/clearing-settlement/stamp-duty"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday",
+      "nse_equity_delivery",
+      "nse_futures",
+      "nse_options"
+    ],
+    "charge": "sebi",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "sebi",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.000001",
+    "side": "exercise",
+    "base": "notional",
+    "source": "https://www.sebi.gov.in/sebi_data/attachdocs/jan-2026/1767852346757.pdf"
+  },
+  {
+    "segments": [
+      "mcx_futures",
+      "mcx_options"
+    ],
+    "charge": "sebi",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.0000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://www.mcxccl.com/clearing-settlement/faq",
+    "commodity": "agricultural"
+  },
+  {
+    "segments": [
+      "mcx_options"
+    ],
+    "charge": "sebi",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.0000001",
+    "side": "exercise",
+    "base": "notional",
+    "source": "https://www.mcxccl.com/clearing-settlement/faq",
+    "commodity": "agricultural"
+  },
+  {
+    "segments": [
+      "mcx_futures",
+      "mcx_options"
+    ],
+    "charge": "sebi",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://www.mcxccl.com/clearing-settlement/faq",
+    "commodity": "non_agricultural"
+  },
+  {
+    "segments": [
+      "mcx_options"
+    ],
+    "charge": "sebi",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.000001",
+    "side": "exercise",
+    "base": "notional",
+    "source": "https://www.mcxccl.com/clearing-settlement/faq",
+    "commodity": "non_agricultural"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday",
+      "nse_equity_delivery",
+      "nse_futures",
+      "nse_options",
+      "mcx_futures",
+      "mcx_options"
+    ],
+    "charge": "gst",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.18",
+    "side": "both",
+    "base": "services",
+    "source": "https://betanseapi.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday",
+      "nse_equity_delivery"
+    ],
+    "charge": "exchange",
+    "start": "2024-10-01",
+    "end": "2026-02-28",
+    "rate": "0.0000297",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA64232.pdf"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday",
+      "nse_equity_delivery"
+    ],
+    "charge": "exchange",
+    "start": "2026-03-01",
+    "end": "2026-12-27",
+    "rate": "0.000030699",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday",
+      "nse_equity_delivery"
+    ],
+    "charge": "ipft",
+    "start": "2021-01-01",
+    "end": "2023-03-31",
+    "rate": "0.000000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA56129.pdf"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday",
+      "nse_equity_delivery"
+    ],
+    "charge": "ipft",
+    "start": "2023-04-01",
+    "end": "2026-02-28",
+    "rate": "0.000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA56129.pdf"
+  },
+  {
+    "segments": [
+      "nse_equity_intraday",
+      "nse_equity_delivery"
+    ],
+    "charge": "ipft",
+    "start": "2026-03-01",
+    "end": "2026-12-27",
+    "rate": "0.000000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "exchange",
+    "start": "2024-10-01",
+    "end": "2026-02-28",
+    "rate": "0.0000173",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA64232.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "exchange",
+    "start": "2026-03-01",
+    "end": "2026-12-27",
+    "rate": "0.000018299",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "ipft",
+    "start": "2021-01-01",
+    "end": "2023-03-31",
+    "rate": "0.000000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA56129.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "ipft",
+    "start": "2023-04-01",
+    "end": "2026-02-28",
+    "rate": "0.000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA56129.pdf"
+  },
+  {
+    "segments": [
+      "nse_futures"
+    ],
+    "charge": "ipft",
+    "start": "2026-03-01",
+    "end": "2026-12-27",
+    "rate": "0.000000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "exchange",
+    "start": "2024-10-01",
+    "end": "2026-02-28",
+    "rate": "0.0003503",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA64232.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "exchange",
+    "start": "2026-03-01",
+    "end": "2026-12-27",
+    "rate": "0.000355299",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "ipft",
+    "start": "2021-01-01",
+    "end": "2023-03-31",
+    "rate": "0.000000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA56129.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "ipft",
+    "start": "2023-04-01",
+    "end": "2026-02-28",
+    "rate": "0.000005",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA56129.pdf"
+  },
+  {
+    "segments": [
+      "nse_options"
+    ],
+    "charge": "ipft",
+    "start": "2026-03-01",
+    "end": "2026-12-27",
+    "rate": "0.000000001",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+  },
+  {
+    "segments": [
+      "mcx_futures"
+    ],
+    "charge": "exchange",
+    "start": "2024-10-01",
+    "end": "2026-12-27",
+    "rate": "0.000021",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/c4a7c1d1-37c0-4c00-82c3-66ebf482d383.pdf#page=2"
+  },
+  {
+    "segments": [
+      "mcx_options"
+    ],
+    "charge": "exchange",
+    "start": "2024-10-01",
+    "end": "2026-12-27",
+    "rate": "0.000418",
+    "side": "both",
+    "base": "turnover",
+    "source": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/c4a7c1d1-37c0-4c00-82c3-66ebf482d383.pdf#page=2"
+  },
+  {
+    "segments": [
+      "mcx_futures"
+    ],
+    "charge": "ctt",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.0001",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://www.mcxccl.com/clearing-settlement/commodities-transaction-tax",
+    "commodity": "non_agricultural"
+  },
+  {
+    "segments": [
+      "mcx_options"
+    ],
+    "charge": "ctt",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.0005",
+    "side": "sell",
+    "base": "turnover",
+    "source": "https://www.mcxccl.com/clearing-settlement/commodities-transaction-tax"
+  },
+  {
+    "segments": [
+      "mcx_options"
+    ],
+    "charge": "ctt",
+    "start": "2021-01-01",
+    "end": "2026-12-27",
+    "rate": "0.000001",
+    "side": "exercise",
+    "base": "settlement",
+    "source": "https://www.mcxccl.com/clearing-settlement/commodities-transaction-tax"
+  }
+]
