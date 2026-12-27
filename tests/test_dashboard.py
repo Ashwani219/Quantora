@@ -6,7 +6,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from quantforge import backtest, load, trend
-from quantforge.dashboard import DashboardHandler, MAX_BODY
+from quantforge.dashboard import DashboardHandler, MAX_BODY, MAX_OPTIONS_BODY
 
 
 SAMPLE = Path(__file__).resolve().parents[1] / "examples" / "synthetic.csv"
@@ -171,6 +171,24 @@ class DashboardTests(unittest.TestCase):
                 self.assertEqual(status, 403)
         status, _, _ = self.request("GET", "/not-a-file")
         self.assertEqual(status, 404)
+
+    def test_options_route_checks_transport_before_running(self):
+        headers = {"Content-Type": "application/json"}
+        endpoint = "/api/options/backtest"
+        for payload in ({}, {"underlying_csv": "a", "options_csv": "b", "config": []}):
+            with self.subTest(payload=payload):
+                status, _, body = self.request("POST", endpoint, body=json.dumps(payload),
+                                               headers=headers)
+                self.assertEqual(status, 400)
+                self.assertTrue(json.loads(body)["error"])
+        status, _, _ = self.request("POST", endpoint, body="{}",
+                                    headers={**headers, "Origin": "https://example.test"})
+        self.assertEqual(status, 403)
+        status, _, body = self.request("POST", endpoint, body=b"", headers={
+            **headers, "Content-Length": str(MAX_OPTIONS_BODY + 1),
+        })
+        self.assertEqual(status, 400)
+        self.assertIn("16 MiB", json.loads(body)["error"])
 
     def test_rejects_non_json_content_type(self):
         status, _, _ = self.request("POST", "/api/backtest", body="csv=bad",

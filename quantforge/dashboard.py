@@ -22,10 +22,16 @@ from .india import INSTRUMENTS, prepare
 HOST = "127.0.0.1"
 PORT = 8766
 MAX_BODY = 2 * 1024 * 1024
+MAX_OPTIONS_BODY = 16 * 1024 * 1024
 MAX_BARS = 20_000
 ROOT = Path(__file__).resolve().parent
 FILES = {
     "/": (ROOT / "dashboard.html", "text/html; charset=utf-8"),
+    "/indian-options": (ROOT / "indian_options.html", "text/html; charset=utf-8"),
+    "/indian-options.js": (ROOT / "indian_options.js", "text/javascript; charset=utf-8"),
+    "/indian-options.css": (ROOT / "indian_options.css", "text/css; charset=utf-8"),
+    "/api/options/sample/underlying": (ROOT.parent / "examples" / "nifty_options_underlying.csv", "text/csv; charset=utf-8"),
+    "/api/options/sample/premiums": (ROOT.parent / "examples" / "nifty_option_premiums.csv", "text/csv; charset=utf-8"),
     "/dashboard.js": (ROOT / "dashboard.js", "text/javascript; charset=utf-8"),
     "/dashboard.css": (ROOT / "dashboard.css", "text/css; charset=utf-8"),
     "/api/sample": (ROOT.parent / "examples" / "synthetic.csv", "text/csv; charset=utf-8"),
@@ -151,6 +157,25 @@ def run_backtest(payload):
     }
 
 
+def options_backtest(payload):
+    """Validate the local Options Lab transport envelope."""
+    if not isinstance(payload, dict) or payload.keys() != {
+        "underlying_csv", "options_csv", "config"
+    }:
+        raise ValueError("Provide underlying CSV, options CSV and settings")
+    if any(not isinstance(payload[key], str) or not payload[key].strip()
+           for key in ("underlying_csv", "options_csv")):
+        raise ValueError("Provide both nonempty CSV files")
+    if not isinstance(payload["config"], dict):
+        raise ValueError("Options settings must be an object")
+    from .indian_options import run_options
+
+    try:
+        return run_options(payload["underlying_csv"], payload["options_csv"], payload["config"])
+    except csv.Error as error:
+        raise ValueError(f"Invalid CSV: {error}") from None
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(10)
@@ -209,7 +234,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._local_request():
             return
-        if self.path not in ("/api/backtest", "/api/india/preview"):
+        if self.path not in ("/api/backtest", "/api/india/preview", "/api/options/backtest"):
             self._json(404, {"error": "Not found"})
             return
         try:
@@ -221,8 +246,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not lengths[0].isascii() or not lengths[0].isdigit():
                 raise ValueError("Invalid Content-Length")
             length = int(lengths[0])
-            if not 0 < length <= MAX_BODY:
-                raise ValueError("Request must be at most 2 MiB")
+            limit = MAX_OPTIONS_BODY if self.path == "/api/options/backtest" else MAX_BODY
+            if not 0 < length <= limit:
+                raise ValueError(f"Request must be at most {limit // (1024 * 1024)} MiB")
             raw = self.rfile.read(length)
             if len(raw) != length:
                 raise ValueError("Incomplete request body")
@@ -230,8 +256,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 payload = json.loads(raw.decode("utf-8"))
             except (UnicodeError, json.JSONDecodeError, RecursionError):
                 raise ValueError("Invalid JSON request") from None
-            result = (run_backtest(payload) if self.path == "/api/backtest"
-                      else india_preview(payload))
+            dispatch = {
+                "/api/backtest": run_backtest,
+                "/api/india/preview": india_preview,
+                "/api/options/backtest": options_backtest,
+            }
+            result = dispatch[self.path](payload)
             self._json(200, result)
         except (ValueError, OverflowError, TimeoutError) as error:
             self._json(400, {"error": str(error) or "Invalid backtest request"})
