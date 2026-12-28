@@ -7,11 +7,93 @@ const status = byId('status');
 const preset = byId('strategy');
 const adxSettings = byId('adx-settings');
 const crossoverPreset = 'ema_crossover_adx';
+const builder = byId('builder');
+const actions = {long:'Enter long',short:'Enter short',exit_long:'Exit long',exit_short:'Exit short'};
+const sources = {fast:'Fast EMA',slow:'Slow EMA',close:'Close',open:'Open',high:'High',low:'Low',
+  adx:'ADX',rsi:'RSI 14',atr:'ATR 14',macd:'MACD histogram'};
+const operators = {up:'Crosses above',down:'Crosses below','>':'>','<':'<','>=':'≥','<=':'≤'};
+function ruleSelect(label, options, value) {
+  const select = document.createElement('select');
+  select.setAttribute('aria-label',label);
+  for (const [key,title] of Object.entries(options)) select.add(new Option(title,key));
+  select.value = value;
+  if (!select.value) throw Error('Unknown rule choice');
+  return select;
+}
+function renderRules(config) {
+  const fragment = document.createDocumentFragment();
+  for (const [key,title] of Object.entries(actions)) {
+    const group = document.createElement('details');
+    group.open = key === 'long';
+    const heading = document.createElement('summary');
+    const list = document.createElement('div');
+    const mode = ruleSelect(title+' logic',{all:'AND · match all',any:'OR · match any'},config[key].mode);
+    const add = document.createElement('button');
+    add.type='button'; add.className='secondary'; add.textContent='+ Condition';
+    function count() {
+      heading.textContent=title+' · '+list.childElementCount;
+      add.disabled=list.childElementCount>=8;
+    }
+    function append([left,op,right]) {
+      if(list.childElementCount>=8) throw Error('Too many conditions');
+      const row=document.createElement('div');
+      row.className='rule';
+      const rhs=ruleSelect(title+' comparison',{number:'Number',...sources},typeof right==='number'?'number':right);
+      const value=document.createElement('input');
+      value.type='number'; value.step='any'; value.setAttribute('aria-label',title+' threshold');
+      value.value=typeof right==='number'?right:0;
+      rhs.onchange=()=>{value.hidden=rhs.value!=='number'; value.required=!value.hidden;};
+      rhs.onchange();
+      const remove=document.createElement('button');
+      remove.type='button'; remove.className='secondary'; remove.textContent='Remove';
+      remove.onclick=()=>{row.remove();count();};
+      row.append(ruleSelect(title+' indicator',sources,left),ruleSelect(title+' operator',operators,op),rhs,value,remove);
+      list.append(row); count();
+    }
+    add.onclick=()=>append(['rsi','>',50]);
+    config[key].rows.forEach(append);
+    count();
+    group.append(heading,mode,list,add);
+    fragment.append(group);
+  }
+  if(!Number.isInteger(config.cooldown)||config.cooldown<0||config.cooldown>20000||typeof config.repeat!=='boolean') throw Error();
+  byId('groups').replaceChildren(fragment);
+  byId('cooldown').value=config.cooldown;
+  byId('repeat').value=String(config.repeat);
+}
+function readRules() {
+  const config={cooldown:Number(byId('cooldown').value),repeat:byId('repeat').value==='true'};
+  builder.querySelectorAll('details').forEach((group,i)=>{
+    const rows=Array.from(group.querySelectorAll('.rule'),row=>{
+      const [left,op,right]=row.querySelectorAll('select');
+      return [left.value,op.value,right.value==='number'?Number(row.querySelector('input').value):right.value];
+    });
+    config[Object.keys(actions)[i]]={mode:group.querySelector('select').value,rows};
+  });
+  return config;
+}
+function defaultsForRules() {
+  const up=['fast','up','slow'], down=['fast','down','slow'], strong=['adx','>',22];
+  const all=(...rows)=>({mode:'all',rows});
+  renderRules({long:all(up,strong),short:all(down,strong),exit_long:all(down),exit_short:all(up),
+    repeat:false,cooldown:0});
+}
+defaultsForRules();
+byId('reset-rules').onclick=defaultsForRules;
 function updateStrategy(busy) {
   const crossover = preset.value === crossoverPreset;
-  adxSettings.hidden = !crossover;
-  for (const control of adxSettings.querySelectorAll('input')) control.disabled = busy || !crossover;
-  byId('strategy-help').textContent = crossover
+  const custom = preset.value === 'builder';
+  builder.hidden = !custom;
+  builder.disabled = busy || !custom;
+  for(const group of builder.querySelectorAll('details')) {
+    group.lastElementChild.disabled=busy || group.querySelectorAll('.rule').length>=8;
+  }
+  const confirm = document.querySelector('[name=confirm]');
+  confirm.closest('label').hidden = custom;
+  adxSettings.hidden = !crossover && !custom;
+  adxSettings.querySelector('[name=adx_min]').closest('label').hidden = custom;
+  for (const control of adxSettings.querySelectorAll('input')) control.disabled = busy || !(crossover || (custom && control.name==='adx_period'));
+  byId('strategy-help').textContent = custom ? 'Use completed candles to enter and exit at the next open. Set EMA and ADX periods below.' : crossover
     ? 'Enter on a crossover only if ADX exceeds the threshold. An opposite crossover exits or reverses.'
     : 'Fast EMA above slow: long. Below: short.';
 }
@@ -146,6 +228,11 @@ byId('settings').addEventListener('submit', async event => {
   const params = Object.fromEntries(fields.map(key => [key, data.get(key) === '' ? null : Number(data.get(key))]));
   params.confirm = data.get('confirm');
   params.strategy = data.get('strategy');
+  if (params.strategy === 'builder') {
+    params.rules=readRules();
+    params.confirm='none';
+    params.adx_period=Number(data.get('adx_period'));
+  }
   if (params.strategy === crossoverPreset) {
     params.adx_period = Number(data.get('adx_period'));
     params.adx_min = Number(data.get('adx_min'));
@@ -161,10 +248,11 @@ byId('settings').addEventListener('submit', async event => {
     const payload = await response.json().catch(() => null);
     if (!response.ok || !payload) throw new Error(payload?.error || 'Backtest failed. Check the CSV and try again.');
     result = payload;
+    if(params.rules) params.rules=JSON.stringify(params.rules);
     result.settings = params;
     end = result.bars.length;
     render();
-    const label = result.strategy === crossoverPreset ? 'EMA crossover + ADX' : 'EMA trend';
+    const label = result.strategy === "builder" ? "Advanced strategy" : result.strategy === crossoverPreset ? 'EMA crossover + ADX' : 'EMA trend';
     msg([label + ': ' + number(result.bars.length) + ' candles tested.', ...result.warnings].join(' '));
   } catch (error) {
     msg((error.message || 'Backtest failed.') + (result ? ' Showing the previous result.' : ''), true);
@@ -316,7 +404,7 @@ render();
 
 function analytics(){
   byId('runInfo').textContent=Object.entries(result.settings).filter(([,v])=>v!==null)
-    .map(([k,v])=>k+' '+v).join(' · ');
+    .filter(([k])=>k!=='rules').map(([k,v])=>k+' '+v).join(' · ');
   byId('numbers').replaceChildren();
   for(const [label,value] of Object.entries(result.metrics)){
     const card=document.createElement('div'), amount=document.createElement('strong');
@@ -442,14 +530,14 @@ const form=byId('settings');
 byId('save').onclick=()=>{
   if(!form.reportValidity())return;
   const settings=Object.fromEntries(configKeys.map(k=>[k,form.elements.namedItem(k).value]));
-  download('quantora-settings.json','application/json',JSON.stringify({version:1,settings},null,2));
+  download('quantora-settings.json','application/json',JSON.stringify({version:1,settings,rules:preset.value==='builder'?readRules():undefined},null,2));
 };
 byId('restore').onchange=async e=>{
   const file=e.target.files[0];
   if(!file)return;
   try{
     if(file.size>16384)throw Error();
-    const {version,settings}=JSON.parse(await file.text());
+    const {version,settings,rules}=JSON.parse(await file.text());
     if(version!==1||Object.keys(settings).length!==configKeys.length)throw Error();
     for(const key of configKeys){
       const input=form.elements.namedItem(key).cloneNode(true);
@@ -459,6 +547,7 @@ byId('restore').onchange=async e=>{
          (input.tagName==='SELECT'&&!input.value))throw Error();
     }
     if(Number(settings.fast)>=Number(settings.slow))throw Error();
+    if(settings.strategy==='builder') renderRules(rules);
     for(const k of configKeys)form.elements.namedItem(k).value=settings[k];
     updateStrategy(false);
     msg('Settings loaded. Run the backtest to update results.');

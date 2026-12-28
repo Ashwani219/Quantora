@@ -99,6 +99,27 @@ Open **report/index.html** in a browser. Move over the chart to inspect a bar, s
 
 The included 360 synthetic one-minute bars produce 11 trades and net P&L of 1,982.40 in arbitrary currency units with these settings. This is a reproducibility check on invented data. It provides no evidence of future returns.
 
+## Advanced strategy builder
+
+Start the [local dashboard](#trading-dashboard), load the synthetic sample and choose
+**Advanced strategy builder**. Run the defaults for seven closed trades. A fast EMA
+(9) crossing above the slow EMA (21) with ADX (14) above 22 opens a long.
+The opposite cross exits, even with low ADX. Shorts mirror longs. Try adding
+RSI > 50 to long entry with AND, then compare the trade log. Save settings
+and load the JSON to reproduce your rules with the same data.
+
+- Each entry and exit group accepts up to eight comparisons. AND requires all,
+  OR requires any. Empty groups never fire. A cross needs a previous valid value.
+- Evaluate completed signal candles only. Orders use the next execution open.
+  Simultaneous long and short entries cancel each other. A matching exit vetoes
+  a same-side entry. Opposite entries reverse if cooldown is zero.
+- Fresh signal requires the entry group to turn false then true again.
+  Repeat retries on each completed signal candle. Cooldown skips the specified
+  number of execution bars following an exit. Blocked signals are not queued.
+- This builder trades one uploaded OHLC series. Use the existing Indian market
+  session settings, stops, targets and Charges transfer where applicable.
+  Options Lab remains a separate multi-leg simulator.
+
 ## Trading dashboard
 
 Use the browser instead of writing a strategy script. From the repository root, run:

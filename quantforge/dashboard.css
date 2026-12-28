@@ -45,3 +45,11 @@ label select{display:block;width:100%;margin:.3rem 0}
   color: inherit; background: transparent;
 }
 #india-preview #preview-summary { overflow-wrap: anywhere; }
+#builder{min-width:0;margin:.8rem 0;border:1px solid var(--border);border-radius:10px;padding:.7rem}
+#builder legend,#builder summary{font-weight:700;color:var(--teal)}
+#builder details{border-bottom:1px solid var(--border);padding:.65rem 0;margin-bottom:.5rem}
+#builder summary{cursor:pointer}
+#builder select{width:100%;margin:.25rem 0;font-size:.86rem}
+#builder button{font-size:.8rem;margin-top:.3rem}
+#builder .rule{border-left:2px solid var(--teal);margin:.6rem 0;padding-left:.55rem}
+#builder .rule input[hidden]{display:none}

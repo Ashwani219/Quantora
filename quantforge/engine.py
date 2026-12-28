@@ -115,7 +115,7 @@ def audit(bars, strategy):
 def backtest(bars, signals, capital=100000, lots=1, multiplier=1, fee=0,
              slip=0, stop=None, target=None, *, reenter=True, trail=None, breakeven=None,
              entry_allowed=None, forced_exits=None, contract_terms=None,
-             include_executions=False):
+             include_executions=False, rule_events=None, cooldown=0):
     """Signals are desired states -1, 0, 1. Fee per contract per side.
 
     With reenter=False, a protective exit blocks that desired state until
@@ -169,8 +169,17 @@ def backtest(bars, signals, capital=100000, lots=1, multiplier=1, fee=0,
             blocked = side
         side = 0
 
+    last_exit = -cooldown - 1
     for i, bar in enumerate(bars):
+        if trades:
+            last_exit = trades[-1]["end"]
         wanted = signals[i-1] if i else 0
+        if rule_events is not None:
+            event, exit_long, exit_short = rule_events.get(i-1, (0, False, False))
+            exiting = (side == 1 and exit_long) or (side == -1 and exit_short)
+            wanted = event or (0 if exiting else side)
+            if wanted != side and (i <= last_exit + cooldown or (side and cooldown)):
+                wanted = 0
         if wanted != blocked:
             blocked = 0
         if side and wanted != side:

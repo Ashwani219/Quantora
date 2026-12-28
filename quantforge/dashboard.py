@@ -60,7 +60,7 @@ def india_preview(payload):
 
 def run_backtest(payload):
     """Validate upload/settings and return the same simulation as the CLI."""
-    if not isinstance(payload, dict) or payload.keys() - (DEFAULTS.keys() | {"csv", "india"}):
+    if not isinstance(payload, dict) or payload.keys() - (DEFAULTS.keys() | {"csv", "india", "rules"}):
         raise ValueError("Expected an object with csv and supported backtest settings")
     csv_text = payload.get("csv")
     if not isinstance(csv_text, str) or not csv_text.strip():
@@ -83,9 +83,9 @@ def run_backtest(payload):
 
     strategy = settings.pop("strategy")
     adx_period, adx_min = settings.pop("adx_period"), settings.pop("adx_min")
-    if strategy not in ("ema_trend", "ema_crossover_adx"):
+    if strategy not in ("ema_trend", "ema_crossover_adx", "builder"):
         raise ValueError("Select a supported strategy")
-    if strategy == "ema_crossover_adx":
+    if strategy in ("ema_crossover_adx", "builder"):
         if type(adx_period) is not int or not 2 <= adx_period <= MAX_BARS:
             raise ValueError(f"ADX period must be an integer from 2 to {MAX_BARS}")
         if type(adx_min) not in (int, float) or not 0 <= adx_min <= 100:
@@ -118,7 +118,9 @@ def run_backtest(payload):
         raise ValueError(f"CSV can contain at most {MAX_BARS:,} candles")
     fast, slow, factor = (settings.pop(key) for key in ("fast", "slow", "factor"))
     crossover = strategy == "ema_crossover_adx"
-    if crossover:
+    if strategy == "builder":
+        signals, warnings = [0] * len(bars), []
+    elif crossover:
         signals, warnings = _crossover_details(bars, fast, slow, factor, adx_period, adx_min, interval)
     else:
         signals, warnings = _trend_details(bars, fast, slow, factor, interval)
@@ -136,6 +138,14 @@ def run_backtest(payload):
             right = indices[i+1] if i+1 < len(indices) else len(bars)
             line[indices[i]:right] = [value] * (right - indices[i])
         overlays.append(line)
+    if strategy == "builder":
+        from .builder import compile_rules
+        if confirm != "none":
+            raise ValueError("Put confirmation filters in the builder")
+        events, delay = compile_rules(groups, indices, fast, slow, adx_period, payload.get("rules"))
+        execution = dict(execution, rule_events=events, cooldown=delay)
+        if not any(event[0] for event in events.values()):
+            warnings.append("No entry matched. Check indicator warm-up and rule thresholds.")
     if confirm != "none":
         previous = active = 0
         for i, left in enumerate(indices):
