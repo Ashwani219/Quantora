@@ -38,10 +38,19 @@
 <label for="strategy">Preset</label>
 <select id="strategy" name="strategy" aria-describedby="strategy-help">
 <option value="ema_trend">EMA trend</option>
+<option value="builder">Advanced strategy builder</option>
 <option value="ema_crossover_adx">EMA crossover + ADX</option>
 </select>
 <label>Direction confirmation<select name="confirm"><option value="none">No extra filter</option><option value="rsi">RSI (14) vs 50</option><option value="macd">MACD histogram vs 0</option><option value="both">RSI + MACD</option></select></label>
 <p id="strategy-help">Fast EMA above slow: long. Below: short.</p>
+<fieldset id="builder" hidden disabled>
+<legend>Trading rules</legend>
+<p class="note">Empty groups are off. Choose Number for a threshold. An opposite entry reverses the trade unless cooldown is active.</p>
+<div id="groups"></div>
+<label>Re-entry<select id="repeat"><option value="false">Fresh signal only</option><option value="true">While conditions hold</option></select></label>
+<label>Cooldown after exit (bars)<input id="cooldown" type="number" min="0" max="20000" required value="0"></label>
+<button type="button" class="secondary" id="reset-rules">Reset rules</button>
+</fieldset>
 <div class="fields" id="adx-settings" hidden>
 <label>ADX period<input name="adx_period" type="number" min="2" max="20000" step="1" value="14" required disabled></label>
 <label>ADX must exceed<input name="adx_min" type="number" min="0" max="100" step="any" value="22" required disabled></label>
