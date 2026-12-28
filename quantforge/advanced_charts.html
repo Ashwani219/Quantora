@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantora · Advanced Charts Lab</title><link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/advanced-charts.css"><script defer src="/advanced-charts.js"></script></head>
+<body><header><div class="brand"><span>Q</span> Quantora</div><nav aria-label="Labs"><a href="/">Backtest Lab</a> · <a href="/multi-timeframe">Multi-Timeframe Lab</a> · <a href="/indian-options">Indian Options Lab</a></nav></header>
+<main><h1>Advanced Charts Lab</h1><p class="lead">Explore historical chart types and indicators. The optional Renko strategy simulates fills against separately supplied option premiums. No orders are placed.</p>
+<div class="chart-lab"><form id="settings">
+<section><h2>1. Price data</h2><label for="csv">Underlying OHLC CSV</label><input id="csv" type="file" accept=".csv,text/csv">
+<label for="premium">Option premiums CSV (optional)</label><input id="premium" type="file" accept=".csv,text/csv">
+<button id="example" type="button" class="secondary">Load synthetic NIFTY example</button><p id="source" aria-live="polite">No data loaded.</p>
+<div class="fields"><label>Source timeframe <select id="source_timeframe"></select></label><label>Chart timeframe <select id="timeframe"></select></label>
+<label>Session open <input id="session_open" type="time" required></label><label>Session close <input id="session_close" type="time" required></label>
+<label>Session timezone <input id="timezone" required></label></div></section>
+<section><h2>2. Chart and indicators</h2><label>Chart type <select id="chart_type"><option value="candle">Candlesticks</option><option value="renko">Fixed Renko</option><option value="atr_renko">ATR Renko</option><option value="heikin_ashi">Heikin-Ashi</option><option value="range">Range Bars</option></select></label>
+<div class="fields"><label>Brick size (points) <input id="brick_size" type="number" required min=".000001" step="any"></label><label>Range size (points) <input id="range_size" type="number" required min=".000001" step="any"></label>
+<label>ATR period <input id="atr_period" type="number" required min="1" step="1"></label><label>ATR multiplier <input id="atr_multiplier" type="number" required min=".000001" step="any"></label></div>
+<div id="indicators"></div><div class="chart-actions"><label>Indicator to add <select id="indicator-choice"></select></label><button id="add-indicator" class="secondary" type="button">Add indicator</button></div></section>
+<section><h2>3. Renko Options Strategy</h2><label class="check"><input id="strategy" type="checkbox"> Simulate NIFTY Renko CE/PE trades</label>
+<div id="strategy-fields" hidden><p>Requires Fixed Renko, a 3-minute chart, and option premiums. Enable CE and PE entries separately. The replay holds at most one option and closes it before reversing.</p>
+<label class="check"><input id="ce" type="checkbox"> Enable CE</label><label class="check"><input id="pe" type="checkbox"> Enable PE</label>
+<label>Historical weekly expiries (YYYY-MM-DD, separated by commas) <input id="weekly_expiries" required></label><p>List every weekly contract date covering the uploaded sessions, even if some premiums are missing. Replay enters from 09:15 and squares off at 15:15 IST.</p><div class="fields">
+<label>Strike interval <input type="number" id="strike_interval" min="1" step="1" required></label><label>Lots <input type="number" id="lots" min="1" step="1" required></label><label>Units per lot <input type="number" id="lot_size" min="1" step="1" required></label></div></div></section>
+<div class="chart-actions"><button type="button" id="save" class="secondary">Download settings JSON</button><button type="button" id="load" class="secondary">Import settings JSON</button><input type="file" id="settings-file" accept=".json,application/json" hidden></div>
+<button id="run">Run chart</button><p id="status" role="status"></p></form>
+<div id="results" hidden>
+<section><h2 id="chart-title">Price chart</h2><p id="result-summary"></p><div id="chart-actions" class="chart-actions"><button id="older" class="secondary" type="button">Earlier</button><button id="newer" class="secondary" type="button">Later</button><span id="window" aria-live="polite"></span></div>
+<svg id="price-chart" role="img" aria-label="Candles and price indicators"></svg><ul id="chart-legend"></ul>
+<p>Option fill markers sit on the last chart bar at or before the fill. Up triangles are buys and down triangles are sells. Exact timestamps and premium prices are in the fills table.</p></section>
+<div id="oscillators"></div><section><h2>Chart values</h2><div id="bars-table" class="chart-table"></div></section>
+<section id="execution" hidden><h2>Option execution</h2><p id="strategy-summary"></p><div id="fills-table" class="chart-table"></div><h3>Closed trades</h3><div id="trades-table" class="chart-table"></div></section>
+<section id="warning-box" hidden><h2>Data warnings</h2><ul id="warnings"></ul></section>
+</div></div></main></body></html>
