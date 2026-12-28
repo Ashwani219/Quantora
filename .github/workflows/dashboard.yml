@@ -25,9 +25,9 @@ jobs:
           name: dashboard-screens
           path: screens/*.png
 
-  release-040:
+  release-050:
     needs: browser
-    if: github.event_name == 'push' && github.repository == 'Ashwani219/Quantora' && startsWith(github.event.head_commit.message, 'Release Quantora v0.4.0 (#9)')
+    if: github.event_name == 'push' && github.repository == 'Ashwani219/Quantora' && startsWith(github.event.head_commit.message, 'Release Quantora v0.5.0 (#19)')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -39,12 +39,12 @@ jobs:
         with:
           name: dashboard-screens
           path: screens
-      - name: Publish only the verified merge of PR 9
+      - name: Publish only the verified merge of PR 19
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/9" --jq '.merge_commit_sha')" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/19" --jq '.merge_commit_sha')" = "$GITHUB_SHA"
           for i in $(seq 1 40); do
             verdict=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[] | select(.name=="Tests") | .conclusion')
             if [ "$verdict" = success ]; then break; fi
@@ -52,14 +52,15 @@ jobs:
           done
           test "$verdict" = success
           cat > notes.md <<'EOF'
-          ## Interactive backtest dashboard
-          Run `python -m quantforge.dashboard` and open the printed local address. Load synthetic candles or your own OHLC CSV.
+          ## Indian market backtesting and performance reports
+          Run `python -m quantforge.dashboard` from the extracted source folder with Python 3.10 or later. Load the synthetic sample to explore the dashboard.
 
-          - Combine EMA trend or EMA crossover + ADX with RSI and MACD confirmation.
-          - Configure trailing stops and breakeven. Inspect candles, EMA overlays and trade markers in light or dark mode.
-          - Explore drawdown, equity, daily P&L, monthly returns, win/loss counts and performance ratios.
-          - Save settings as JSON, export all trades as CSV, open the XML workbook in Excel or print the dashboard to PDF.
+          - Preview Indian market CSVs with IST sessions and dated contract specifications.
+          - Replay historical CE/PE premiums and multi-leg strategies in Options Lab.
+          - Estimate brokerage, taxes and slippage in Charges. Rate coverage is partial. Missing rates prevent a final net estimate.
+          - Build entry and exit rules with AND/OR groups, cooldowns and fresh signals in Backtest Lab.
+          - Compare long and short trades, exit reasons and drawdown recovery. Export a workbook or print to PDF.
 
-          [Timing, formulas and limitations](https://github.com/Ashwani219/Quantora/blob/v0.4.0/docs/dashboard.md). Offline simulations only. Screenshots use synthetic data.
+          [Quick start and limitations](https://github.com/Ashwani219/Quantora/blob/v0.5.0/README.md). Simulations only. Screenshots use synthetic data.
           EOF
-          gh release create v0.4.0 screens/desktop.png screens/mobile.png --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Quantora v0.4.0 — Interactive backtest dashboard" --notes-file notes.md
+          gh release create v0.5.0 screens/desktop.png screens/mobile.png --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Quantora v0.5.0 — Indian market backtesting and performance reports" --notes-file notes.md
