@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright, expect
+from browser_mtf import check_mtf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from quantforge.dashboard import DashboardHandler
@@ -178,6 +179,7 @@ with sync_playwright() as pw:
         expect(page.locator("#charge-metrics").get_by_text("₹650.00", exact=True)).to_be_visible()
         assert page.locator("#charge-comparison-chart rect").count() == 2
         page.screenshot(path="screens/charges-mobile.png",full_page=True)
+        check_mtf(page, f"http://127.0.0.1:{server.server_port}/")
         assert not errors, errors
     finally:
         print(page.locator("#charge-status, #opt-status, #status").first.inner_text(), errors)

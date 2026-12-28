@@ -1,0 +1,18 @@
+.mtf-layout { display:grid; grid-template-columns:minmax(19rem, .9fr) minmax(0, 1.15fr); gap:1rem; align-items:start }
+.mtf-layout section { margin-bottom:1rem }
+.mtf-rule { padding:.75rem; margin:.75rem 0; border:1px solid var(--border,#4c5974); border-radius:.5rem }
+.mtf-rule legend { padding:0 .35rem }
+.mtf-buttons { display:flex; flex-wrap:wrap; gap:.5rem }
+.mtf-table { overflow:auto; max-height:24rem }
+.mtf-table table { width:100%; white-space:nowrap }
+#metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.65rem }
+#metrics div { border:1px solid var(--border,#4c5974); border-radius:.45rem; padding:.65rem }
+#metrics dt { font-size:.86rem }
+#metrics dd { margin:.2rem 0 0; font-weight:bold }
+#status:not(:empty) { margin-top:.7rem }
+@media(max-width:800px) { .mtf-layout { grid-template-columns:minmax(0,1fr) } }
+.mtf-layout :is(fieldset,section,form,select) { min-width:0; max-width:100% }
+.mtf-layout .fields { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.mtf-layout select { display:block; width:100%; margin:.25rem 0 .65rem }
+header { flex-wrap:wrap; gap:.5rem 1rem }
+.mtf-layout [hidden] { display:none }
