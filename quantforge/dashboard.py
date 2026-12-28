@@ -24,10 +24,18 @@ HOST = "127.0.0.1"
 PORT = 8766
 MAX_BODY = 2 * 1024 * 1024
 MAX_OPTIONS_BODY = 16 * 1024 * 1024
+MAX_ADVANCED_BODY = 4 * 1024 * 1024
 MAX_BARS = 20_000
 ROOT = Path(__file__).resolve().parent
 FILES = {
     "/": (ROOT / "dashboard.html", "text/html; charset=utf-8"),
+    "/advanced-charts": (ROOT / "advanced_charts.html", "text/html; charset=utf-8"),
+    "/advanced-charts.js": (ROOT / "advanced_charts.js", "text/javascript; charset=utf-8"),
+    "/advanced-charts.css": (ROOT / "advanced_charts.css", "text/css; charset=utf-8"),
+    "/api/advanced-charts/sample/underlying": (
+        ROOT.parent / "examples" / "nifty_renko_underlying.csv", "text/csv; charset=utf-8"),
+    "/api/advanced-charts/sample/premiums": (
+        ROOT.parent / "examples" / "nifty_renko_premiums.csv", "text/csv; charset=utf-8"),
     "/multi-timeframe": (ROOT / "mtf.html", "text/html; charset=utf-8"),
     "/mtf.js": (ROOT / "mtf.js", "text/javascript; charset=utf-8"),
     "/mtf.css": (ROOT / "mtf.css", "text/css; charset=utf-8"),
@@ -283,6 +291,18 @@ def multi_timeframe_request(payload):
         raise ValueError(f"Invalid multi-timeframe input: {error}") from None
 
 
+def advanced_charts_request(payload):
+    from .advanced_charts import run_advanced_charts
+
+    if (not isinstance(payload, dict) or not {"csv_text", "settings"} <= payload.keys()
+            or not payload.keys() <= {"csv_text", "settings", "premium_csv"}):
+        raise ValueError("Provide CSV text, chart settings, and optional premiums CSV.")
+    try:
+        return run_advanced_charts(payload["csv_text"], payload["settings"], payload.get("premium_csv"))
+    except (csv.Error, RecursionError) as error:
+        raise ValueError(f"Invalid advanced charts input: {error}") from None
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(10)
@@ -343,7 +363,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         if self.path not in ("/api/backtest", "/api/india/preview", "/api/options/backtest",
                              "/api/charges", "/api/options/charges", "/api/backtest/charges",
-                             "/api/multi-timeframe"):
+                             "/api/multi-timeframe", "/api/advanced-charts"):
             self._json(404, {"error": "Not found"})
             return
         try:
@@ -356,6 +376,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raise ValueError("Invalid Content-Length")
             length = int(lengths[0])
             limit = MAX_OPTIONS_BODY if (self.path == "/api/options/backtest" or "charges" in self.path) else MAX_BODY
+            if self.path == "/api/advanced-charts":
+                limit = MAX_ADVANCED_BODY
             if not 0 < length <= limit:
                 raise ValueError(f"Request must be at most {limit // (1024 * 1024)} MiB")
             raw = self.rfile.read(length)
@@ -368,6 +390,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             dispatch = {
                 "/api/backtest": run_backtest,
                 "/api/multi-timeframe": multi_timeframe_request,
+                "/api/advanced-charts": advanced_charts_request,
                 "/api/india/preview": india_preview,
                 "/api/options/backtest": options_backtest,
                 "/api/charges": charges_request,

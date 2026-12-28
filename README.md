@@ -18,6 +18,7 @@ For Indian market CSVs, see the [NSE/MCX dashboard quickstart](docs/indian-marke
 For historical options premiums and the 75-point NIFTY straddle example, see the [Indian options backtesting quickstart](docs/indian-options-backtesting.md).
 For execution-level costs, historical rate coverage, and a worked options example, see the [Indian brokerage and tax quickstart](docs/indian-brokerage-tax.md).
 To combine candle intervals without writing code, see the [Multi-Timeframe Lab](docs/multi-timeframe.md) and its synthetic Silver SuperTrend example.
+For configurable indicators, synthetic chart types, and the historical-premium NIFTY replay, see the [Advanced Charts Lab](docs/advanced-charts.md).
 
 ## Quick demo: Bull call spread
 
