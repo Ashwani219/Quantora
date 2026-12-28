@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantora · Multi-Timeframe Lab</title><link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/mtf.css"><script defer src="/mtf.js"></script></head>
+<body><header><div class="brand"><span>Q</span> Quantora</div><nav aria-label="Labs"><a href="/">Backtest Lab</a> · <a href="/indian-options">Indian Options Lab</a> · <a href="/charges">Charges &amp; Brokerage</a></nav></header>
+<main><h1>Multi-Timeframe Lab</h1><p class="lead">Combine signals from closed candles and simulate fills on the next source candle’s open.</p>
+<div class="mtf-layout"><form id="settings">
+<section><h2>1. Price data</h2><label for="csv">Upload historical OHLC CSV</label><input id="csv" type="file" accept=".csv,text/csv">
+<button type="button" class="secondary" id="sample">Load synthetic Silver sample</button><p id="source" aria-live="polite">No data loaded</p>
+<div class="fields">
+<label>Source timeframe <select id="source_timeframe"></select></label><label>Session timezone <input id="timezone" value="Asia/Kolkata" required></label>
+<label>Session open <input id="session_open" type="time" value="09:00" required></label><label>Session close <input id="session_close" type="time" value="23:30" required></label>
+<label>Units per lot <input id="lot_size" type="number" min="1" step="1" value="1" required></label><label>Lots per trade <input id="lots" type="number" min="1" step="1" value="1" required></label></div></section>
+<section><h2>2. Confirmation rules</h2><button type="button" id="preset" class="secondary">Use Silver MCX preset</button>
+<div id="rules"></div><button type="button" id="add" class="secondary">Add rule</button>
+<div class="fields"><label>Combine rules <select id="mode"><option value="majority">Vote threshold</option><option value="and">AND (all agree)</option><option value="or">OR (any agrees)</option></select></label><label id="threshold">Votes needed <input id="min_confirmations" type="number" min="1" step="1" value="3" required></label></div>
+<p>Conflicting qualifying directions stay neutral. Set units per lot to match your own contract data.</p>
+<div class="mtf-buttons"><button type="button" class="secondary" id="save">Download settings JSON</button><button type="button" class="secondary" id="open-settings">Import settings JSON</button><input hidden type="file" id="load" accept=".json,application/json"></div></section>
+<button id="run">Run backtest</button><p id="status" role="status" aria-live="polite"></p></form>
+<div id="results" hidden><section><h2>Backtest summary</h2><dl id="metrics"></dl><ul id="warnings"></ul></section>
+<section><h2>Signal votes</h2><label>Decision time <select id="signal"></select></label><p id="signal-summary" aria-live="polite"></p><div class="mtf-table"><table><thead><tr><th scope="col">Timeframe</th><th scope="col">Indicator</th><th scope="col">Vote</th></tr></thead><tbody id="votes"></tbody></table></div></section>
+<section><h2>Fills</h2><p id="fill-count"></p><div class="mtf-table"><table><thead><tr><th scope="col">Timestamp</th><th scope="col">Side</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Reason</th></tr></thead><tbody id="fills"></tbody></table></div></section>
+<section><h2>Closed trades</h2><p id="trade-count"></p><div class="mtf-table"><table><thead><tr><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Direction</th><th scope="col">Entry price</th><th scope="col">Exit price</th><th scope="col">Quantity</th><th scope="col">P&amp;L</th></tr></thead><tbody id="trades"></tbody></table></div></section></div>
+</div></main></body></html>

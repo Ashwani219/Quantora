@@ -28,6 +28,11 @@ MAX_BARS = 20_000
 ROOT = Path(__file__).resolve().parent
 FILES = {
     "/": (ROOT / "dashboard.html", "text/html; charset=utf-8"),
+    "/multi-timeframe": (ROOT / "mtf.html", "text/html; charset=utf-8"),
+    "/mtf.js": (ROOT / "mtf.js", "text/javascript; charset=utf-8"),
+    "/mtf.css": (ROOT / "mtf.css", "text/css; charset=utf-8"),
+    "/api/multi-timeframe/sample": (
+        ROOT.parent / "examples" / "silver_mtf_synthetic.csv", "text/csv; charset=utf-8"),
     "/indian-options": (ROOT / "indian_options.html", "text/html; charset=utf-8"),
     "/indian-options.js": (ROOT / "indian_options.js", "text/javascript; charset=utf-8"),
     "/indian-options.css": (ROOT / "indian_options.css", "text/css; charset=utf-8"),
@@ -264,6 +269,20 @@ def charges_request(payload, source=None):
         raise ValueError(f"Invalid charges input: {error}") from None
 
 
+def multi_timeframe_request(payload):
+    """Validate the lab envelope before handing it to the offline engine."""
+    from .multi_timeframe import run_multi_timeframe
+
+    if (not isinstance(payload, dict) or payload.keys() != {"csv_text", "settings"}
+            or not isinstance(payload["csv_text"], str)
+            or not isinstance(payload["settings"], dict)):
+        raise ValueError("Provide CSV text and a multi-timeframe settings object.")
+    try:
+        return run_multi_timeframe(payload["csv_text"], payload["settings"])
+    except (csv.Error, RecursionError) as error:
+        raise ValueError(f"Invalid multi-timeframe input: {error}") from None
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(10)
@@ -323,7 +342,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._local_request():
             return
         if self.path not in ("/api/backtest", "/api/india/preview", "/api/options/backtest",
-                             "/api/charges", "/api/options/charges", "/api/backtest/charges"):
+                             "/api/charges", "/api/options/charges", "/api/backtest/charges",
+                             "/api/multi-timeframe"):
             self._json(404, {"error": "Not found"})
             return
         try:
@@ -347,6 +367,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raise ValueError("Invalid JSON request") from None
             dispatch = {
                 "/api/backtest": run_backtest,
+                "/api/multi-timeframe": multi_timeframe_request,
                 "/api/india/preview": india_preview,
                 "/api/options/backtest": options_backtest,
                 "/api/charges": charges_request,
