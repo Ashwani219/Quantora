@@ -79,11 +79,11 @@
 <svg id="chart" role="img" aria-label="Candlestick chart; no data yet" viewBox="0 0 820 380"></svg>
 <div class="navigation"><button type="button" id="prior" class="secondary" disabled>← Earlier</button><span id="window">No candles yet</span><button type="button" id="next" class="secondary" disabled>Later →</button></div>
 <p class="legend"><span class="positive">▲ Long entry</span> <span class="negative">▼ Short entry</span> <span class="exit">◆ Exit</span></p></section>
-<section id="analysis" hidden><h2>Performance</h2><p id="runInfo"></p><div id="numbers"></div>
+<section id="analysis" hidden><h2>Performance</h2><p id="report-period"></p><p id="runInfo"></p><div id="numbers"></div>
 <label>Explore<select id="view"><option>Equity</option><option>Drawdown %</option><option>Daily P&amp;L</option><option>Trade outcomes</option></select></label>
 <canvas id="curve" aria-label="Performance history"></canvas><p id="reading"></p>
 <h2>Monthly return</h2><div id="heat"></div>
-<div class="actions"><button id="excel">Excel workbook</button><button id="pdf" class="secondary">Print / Save PDF</button></div></section>
+<div id="breakdown"></div><div class="actions"><button id="report-file">Offline report</button><button id="excel">Excel workbook</button><button id="pdf" class="secondary">Print / Save PDF</button></div></section>
 <section><div class="chart-top"><h2>Trade log</h2><button id="download" disabled>Download trades CSV</button></div><button id="charge-trades" type="button" class="secondary" disabled>Estimate historical charges for these fills</button>
 <p id="detail">Select a trade to inspect its candles.</p><div class="table-scroll"><table><thead><tr><th>Side</th><th>Entry time</th><th>Exit time</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th>Reason</th></tr></thead><tbody id="trades"><tr><td colspan="7">Run a backtest to see closed trades.</td></tr></tbody></table></div></section>
 <p class="note">Signals use completed signal candles. Signal orders fill at the next available execution-bar open. Simulated historical results are not live performance or an investment recommendation. The local dashboard does not store your upload.</p>

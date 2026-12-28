@@ -40,4 +40,57 @@ def performance(result, bars, capital):
         "Avg reward / risk": fmean(wins) / fmean(losses) if wins and losses else None,
         "Longest win streak": streak[True], "Longest loss streak": streak[False],
     }
-    return dict(metrics=metrics, daily=daily, monthly=monthly)
+    episodes = underwater(result["equity"], bars, capital)
+    net = previous - capital
+    max_loss = max((e["depth_pct"] for e in episodes), default=0)
+    metrics.update({
+        "Total return (%)": 100 * net / capital,
+        "Annualized volatility (%)": 100 * sqrt(252) * stdev(returns)
+        if len(returns) == len(daily) and len(returns) >= 2 else None,
+        "Average win": fmean(wins) if wins else None,
+        "Average loss": -fmean(losses) if losses else None,
+        "Best day": max(daily.values(), default=None),
+        "Worst day": min(daily.values(), default=None),
+        "Longest underwater (bars)": max((e["bars"] for e in episodes), default=0),
+        "Return / max drawdown": (100 * net / capital) / max_loss if max_loss else None,
+    })
+    trades = result["trades"]
+    return dict(metrics=metrics, daily=daily, monthly=monthly, episodes=episodes,
+                directions=attribution(trades, lambda t: {1: "Long", -1: "Short"}.get(t.get("side"), "Other")),
+                exits=attribution(trades, lambda t: t.get("reason", "Other")))
+
+
+def attribution(trades, key):
+    """Summarize closed outcomes without counting flat trades as wins."""
+    buckets = {}
+    for trade in trades:
+        buckets.setdefault(key(trade), []).append(trade["pnl"])
+    return [
+        dict(group=name, count=len(values), pnl=sum(values),
+             win_pct=100 * sum(v > 0 for v in values) / len(values),
+             average=fmean(values), best=max(values), worst=min(values))
+        for name, values in buckets.items()
+    ]
+
+
+def underwater(equity, bars, capital):
+    """Count peak-to-recovery intervals using only observed bar closes."""
+    peak = capital
+    start = None
+    episodes = []
+    for i, value in enumerate(equity):
+        if value >= peak:
+            if start is not None:
+                episodes[-1].update(recovered=bars[i].time.isoformat(), bars=i-start)
+                start = None
+            peak = value
+            continue
+        if start is None:
+            start = i
+            episodes.append(dict(start=bars[i].time.isoformat(), depth_pct=0, recovered=None))
+        episode = episodes[-1]
+        episode["bars"] = i-start+1
+        depth = 100 * (peak-value) / peak
+        if depth > episode["depth_pct"]:
+            episode.update(depth_pct=depth, trough=bars[i].time.isoformat())
+    return sorted(episodes, key=lambda e: -e["depth_pct"])

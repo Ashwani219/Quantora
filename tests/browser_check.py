@@ -53,7 +53,10 @@ with sync_playwright() as pw:
         assert len(rows) == 8 and rows[1:] == sorted(rows[1:])
         assert abs(sum(float(r[5]) for r in rows[1:]) -
                    float(page.inner_text("#net").replace(",", ""))) < .006
-        assert len(ET.parse(download("#excel")).getroot()) == 4
+        assert len(ET.parse(download("#excel")).getroot()) == 8
+        expect(page.locator("#breakdown")).to_contain_text("Deepest drawdowns")
+        report = download("#report-file").read_text(encoding="utf-8")
+        assert "data:image/png" in report and "Direction" in report and "<script" not in report
         config = download("#save")
         assert "csv" not in json.loads(config.read_text())["settings"]
         page.hover("#chart")
@@ -125,6 +128,7 @@ with sync_playwright() as pw:
         expect(page.locator("#opt-metrics").get_by_text("750", exact=True).first).to_be_visible()
         expect(page.locator("#opt-equity polyline")).to_have_count(2)
         expect(page.locator("#opt-tables section").filter(has_text="Adjustment history")).to_contain_text("09:3")
+        expect(page.locator("#opt-tables")).to_contain_text("Closed trades by leg")
         option_rows = list(csv.DictReader(download("#opt-download").read_text().splitlines()))
         assert len(option_rows) == 4
         assert sum(float(row["pnl"]) for row in option_rows) == 750

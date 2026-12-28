@@ -498,7 +498,9 @@ class Simulation:
                        profit_factor=round(sum(wins) / -sum(losses), 4) if losses else None,
                        max_drawdown=self.drawdown, complete=not self.incomplete,
                        adjustments=len(self.adjustments))
-        return dict(metrics=metrics, trades=self.trades, cycles=self.cycles, daily=performance(10),
+        from .performance import attribution
+        by_leg = attribution(self.trades, lambda t: t["leg"])
+        return dict(by_leg=by_leg, metrics=metrics, trades=self.trades, cycles=self.cycles, daily=performance(10),
                     monthly=performance(7), equity=self.equity, adjustments=self.adjustments,
                     warnings=self.warnings, open_legs=open_legs, trade_csv=buf.getvalue())
 

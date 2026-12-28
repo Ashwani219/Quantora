@@ -402,7 +402,62 @@ byId('next').addEventListener('click', () => {
 });
 render();
 
+function breakdowns() {
+  const outcomes = rows => [
+    ['Group','Trades','P&L','Win %','Average','Best','Worst'],
+    ...rows.map(r=>[r.group,r.count,r.pnl,r.win_pct,r.average,r.best,r.worst])
+  ];
+  return {
+    Direction:outcomes(result.directions),
+    Exits:outcomes(result.exits),
+    Drawdowns:[['First below peak','Trough','Depth %','Bars below peak','Recovered'],
+      ...result.episodes.map(r=>[r.start,r.trough,r.depth_pct,r.bars,r.recovered??'Unrecovered'])],
+    Monthly:[['Month','Return %'],...Object.entries(result.monthly)]
+  };
+}
+function reportTable(title,rows,limit=rows.length) {
+  const box=document.createElement('div'), heading=document.createElement('h3');
+  box.className='table-scroll';
+  heading.textContent=title+(rows.length>limit?' · top '+(limit-1):'');
+  box.append(heading);
+  const table=document.createElement('table');
+  rows.slice(0,limit).forEach((row,i)=>{
+    const tr=table.insertRow();
+    for(const v of row) {
+      const cell=document.createElement(i?'td':'th');
+      cell.textContent=v==null?'—':typeof v==='number'?number(v):v;
+      tr.append(cell);
+    }
+  });
+  box.append(table);
+  if(rows.length===1) box.append('No observations');
+  return box;
+}
+byId('report-file').onclick=()=>{
+  const doc=document.implementation.createHTMLDocument('Quantora · Backtest report');
+  const style=doc.createElement('style');
+  style.textContent='body{font:15px system-ui;color:#163348;margin:4%;max-width:1100px}h3{color:#086e60}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:6px;border-bottom:1px solid #dae5ec;overflow-wrap:anywhere}th{background:#eaf5f3}tr{break-inside:avoid}.table-scroll{overflow:auto}img{width:100%;background:#172533}@media print{.table-scroll{overflow:visible}table{font-size:9pt}}';
+  doc.head.append(style);
+  const heading=doc.createElement('h1');
+  heading.textContent='Quantora · Backtest report';
+  const plot=doc.createElement('img');
+  plot.alt=byId('view').selectedOptions[0].textContent;
+  plot.src=byId('curve').toDataURL();
+  doc.body.append(heading,byId('report-period').textContent,doc.createElement('h3'),plot.alt,plot);
+  for(const warning of result.warnings) {
+    const p=doc.createElement('p'); p.textContent=warning; doc.body.append(p);
+  }
+  for(const [name,rows] of Object.entries(reportSheets())) doc.body.append(reportTable(name,rows));
+  download('quantora-report.html','text/html;charset=utf-8','<!doctype html>'+doc.documentElement.outerHTML);
+};
+
 function analytics(){
+  const {Direction,Exits,Drawdowns}=breakdowns();
+  byId('report-period').textContent=result.bars[0].time+' to '+result.bars.at(-1).time+
+    ' · '+result.bars.length+' bars · '+(result.currency||'Account units')+
+    ' · Simulated. Includes configured fees and slippage only. Charges Lab estimates are separate.';
+  byId('breakdown').replaceChildren(reportTable('Direction',Direction),
+    reportTable('Exit reasons',Exits),reportTable('Deepest drawdowns',Drawdowns,6));
   byId('runInfo').textContent=Object.entries(result.settings).filter(([,v])=>v!==null)
     .filter(([k])=>k!=='rules').map(([k,v])=>k+' '+v).join(' · ');
   byId('numbers').replaceChildren();
@@ -509,10 +564,15 @@ byId('charge-trades').onclick=()=>{
     msg('This result is too large to transfer in the browser. Use a smaller date range.', true);
   }
 };
-byId('excel').onclick=()=>{
-  const sheets={Summary:[['Metric','Value'],['Net P&L',result.net],['Max drawdown (%)',result.drawdown],
+function reportSheets(){
+  return {Summary:[['Metric','Value'],['Net P&L',result.net],['Max drawdown (%)',result.drawdown],
     ['Trades',result.trades.length],...Object.entries(result.metrics)],
-    Settings:Object.entries(result.settings),Trades:tradeRows(),Daily:[['Date','P&L'],...Object.entries(result.daily)]};
+    ...breakdowns(),
+    Settings:Object.entries(result.settings).map(([k,v])=>[k,typeof v==='object'&&v?JSON.stringify(v):v]),
+    Trades:tradeRows(),Daily:[['Date','P&L'],...Object.entries(result.daily)]};
+}
+byId('excel').onclick=()=>{
+  const sheets=reportSheets();
   function cell(v){
     const type=typeof v==='number'?'Number':'String';
     const text=String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

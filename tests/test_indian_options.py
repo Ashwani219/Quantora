@@ -47,6 +47,7 @@ class IndianOptionsTests(unittest.TestCase):
         self.assertEqual([x["pnl"] for x in r["cycles"]], [-625, 1375])
         self.assertEqual([x["strike"] for x in r["trades"]], [25400, 25400, 25500, 25500])
         self.assertEqual(r["metrics"]["net_pnl"], 750)
+        self.assertEqual(sum(row["pnl"] for row in r["by_leg"]), 750)
         self.assertEqual(r["metrics"]["profit_factor"], 2.2)
         self.assertEqual(r["metrics"]["win_rate"], 50)
         self.assertEqual(r["metrics"]["max_drawdown"], 675)
@@ -124,6 +125,7 @@ class IndianOptionsTests(unittest.TestCase):
             row["timestamp"] = t.replace(tzinfo=t.tzinfo or IST).astimezone(timezone.utc).isoformat()
         r = self.run_case(quotes=transform(OPTIONS, convert))
         self.assertEqual(r["metrics"]["net_pnl"], 750)
+        self.assertEqual(sum(row["pnl"] for row in r["by_leg"]), 750)
 
     def test_reference_futures_is_filtered(self):
         r = self.run_case(reference="futures")
