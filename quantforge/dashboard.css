@@ -53,3 +53,8 @@ label select{display:block;width:100%;margin:.3rem 0}
 #builder button{font-size:.8rem;margin-top:.3rem}
 #builder .rule{border-left:2px solid var(--teal);margin:.6rem 0;padding-left:.55rem}
 #builder .rule input[hidden]{display:none}
+#report-period{font-size:.85rem;overflow-wrap:anywhere}
+#breakdown h3{font-size:.92rem;color:var(--teal);margin:1.3rem 0 .25rem}
+#breakdown .table-scroll{max-width:100%;font-size:.85rem;color:var(--mute)}
+#breakdown td{color:var(--text);font-variant-numeric:tabular-nums}
+#analysis .actions{flex-wrap:wrap;margin-top:1rem}

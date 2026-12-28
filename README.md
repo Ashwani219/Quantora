@@ -99,6 +99,25 @@ Open **report/index.html** in a browser. Move over the chart to inspect a bar, s
 
 The included 360 synthetic one-minute bars produce 11 trades and net P&L of 1,982.40 in arbitrary currency units with these settings. This is a reproducibility check on invented data. It provides no evidence of future returns.
 
+## Performance reports · v0.5.0
+
+Run a Backtest Lab simulation and scroll to **Performance**. Compare long and short
+outcomes and exit reasons. Each table groups the same closed trades. Adding the
+two tables together would double-count returns. Select a chart and choose
+**Offline report** for a self-contained HTML snapshot or **Excel workbook** for
+eight XML worksheets. Reports include trades and settings. Review them before sharing.
+
+- Drawdowns start at the first close below peak equity (initially starting capital).
+  Recovery means reaching or exceeding that peak. Duration counts underwater bars.
+  The dashboard shows the deepest five episodes and exports include all episodes.
+- Total return divided by maximum drawdown uses the full sample, without annualizing.
+  Volatility uses sample daily return deviation times the square root of 252.
+  Undefined ratios display a dash. Best and worst days use account units.
+- Backtest Lab includes only configured execution fees and slippage. Use Charges
+  for Indian statutory estimates. Coverage is partial, especially on older dates.
+  Options Lab groups closed trades by leg number before charges. Check warnings
+  for missing fills before interpreting results. These tools simulate trades offline.
+
 ## Advanced strategy builder
 
 Start the [local dashboard](#trading-dashboard), load the synthetic sample and choose
@@ -131,12 +150,12 @@ python -m quantforge.dashboard
 On Windows, `py -m quantforge.dashboard` also works. Open **http://127.0.0.1:8766**. If the port is occupied, add `--port 8767` and use the address printed in the terminal. Press **Ctrl+C** to stop. The dashboard runs locally with Python 3.10+ and the standard library. It doesn't upload market data to an external service or place orders.
 
 1. Load the synthetic sample or select a CSV with `time,open,high,low,close` columns. The preview accepts up to 20,000 candles within a 2 MiB request.
-2. Choose **EMA trend** or **EMA crossover + ADX**, then set the EMA periods, timeframe factor, and position size. Commission per lot per side and slippage in price points default to zero; set them for a more realistic simulation. Stop and target are optional fixed distances in price points.
+2. Choose **EMA trend**, **EMA crossover + ADX** or **Advanced strategy builder**, then set the EMA periods, timeframe factor, and position size. Commission per lot per side and slippage in price points default to zero; set them for a more realistic simulation. Stop and target are optional fixed distances in price points.
 3. Run the backtest to see candles, simulated fills, net P&L, maximum drawdown and individual trades.
 
 The default rule is **EMA trend**. It starts after the slow EMA's warm-up, targets long when the fast EMA is above the slow EMA, short when below it, and flat when the two are equal. It reads completed groups, then fills at the next source candle's open. The chart shows the source candles even if the signal uses a higher timeframe. For a five-minute signal on one-minute CSV data, select factor 5. Grouping starts at the first row and restarts after timestamp gaps. The dashboard warns about detected gaps and insufficient EMA warm-up.
 
-[Desktop dashboard](https://github.com/Ashwani219/Quantora/releases/download/v0.4.0/desktop.png) · [Mobile dashboard](https://github.com/Ashwani219/Quantora/releases/download/v0.4.0/mobile.png)
+[Desktop dashboard](https://github.com/Ashwani219/Quantora/releases/download/v0.5.0/desktop.png) · [Mobile dashboard](https://github.com/Ashwani219/Quantora/releases/download/v0.5.0/mobile.png)
 
 **Reproduce the sample:** use fast 9, slow 21, factor 1, one lot, multiplier 10, capital 100,000, fee 0.5 per lot per side, slippage 0.1, and leave stop and target blank. On the synthetic sample this produces **11 trades**, **1,982.40 net P&L** and **0.40% maximum drawdown**, matching the Python CLI below. These are invented data, not evidence of performance.
 

@@ -40,3 +40,27 @@ class Analytics(unittest.TestCase):
             self.assertAlmostEqual(sum(run["daily"].values()),run["net"])
         with self.assertRaises(ValueError):
             run_backtest(dict(csv=data,trail=-2))
+
+    def test_recovery_and_open_episode(self):
+        bars = [bar(i, 1, 1, 1, 1) for i in range(6)]
+        result = performance(dict(equity=[110, 88, 95, 110, 99, 99], trades=[]), bars, 100)
+        recovered, active = result["episodes"]
+        self.assertEqual(recovered["depth_pct"], 20)
+        self.assertEqual(recovered["trough"], bars[1].time.isoformat())
+        self.assertEqual(recovered["recovered"], bars[3].time.isoformat())
+        self.assertEqual(recovered["bars"], 2)
+        self.assertIsNone(active["recovered"])
+        self.assertEqual(active["bars"], 2)
+
+    def test_trade_groups_reconcile(self):
+        run = run_backtest(dict(csv=Path("examples/synthetic.csv").read_text(), fee=1, slip=.1))
+        for rows in (run["directions"], run["exits"]):
+            self.assertEqual(sum(row["count"] for row in rows), len(run["trades"]))
+            self.assertAlmostEqual(sum(row["pnl"] for row in rows), run["net"])
+
+    def test_flat_report(self):
+        run = performance(dict(equity=[100], trades=[]), [bar(0, 1, 1, 1, 1)], 100)
+        self.assertFalse(run["episodes"])
+        self.assertIsNone(run["metrics"]["Return / max drawdown"])
+        self.assertIsNone(run["metrics"]["Annualized volatility (%)"])
+        self.assertEqual(run["metrics"]["Total return (%)"], 0)

@@ -201,7 +201,7 @@ function display(data) {
   chart(data.equity);
   $("opt-tables").replaceChildren(...[
     ["Leg trades",data.trades], ["Strategy cycles",data.cycles],
-    ["Daily performance",data.daily], ["Monthly performance",data.monthly],
+    ["Closed trades by leg",data.by_leg], ["Daily performance",data.daily], ["Monthly performance",data.monthly],
     ["Adjustment history",data.adjustments], ["Unresolved open legs",data.open_legs],
   ].map(([name,rows]) => table(name,rows)));
   $("opt-download").disabled = !data.trades.length;
